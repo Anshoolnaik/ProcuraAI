@@ -23,9 +23,9 @@ class Settings(BaseSettings):
     # AI provider: "gemini" or "mock" (mock = deterministic, no network, used by tests and keyless demos)
     llm_provider: str = "mock"
     gemini_api_key: str = ""
-    llm_model: str = "gemini-2.0-flash"
-    llm_fallback_model: str = "gemini-1.5-flash"
-    embedding_model: str = "text-embedding-004"
+    llm_model: str = "gemini-3.5-flash"
+    llm_fallback_model: str = "gemini-3.5-flash-lite"
+    embedding_model: str = "gemini-embedding-2"
     embedding_dim: int = 768
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 3
