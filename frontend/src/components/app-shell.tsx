@@ -23,6 +23,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/suppliers", label: "Suppliers", anyOf: ["supplier:read"] },
     ],
   },
+  {
+    group: "AI",
+    items: [{ href: "/ai-usage", label: "AI usage", anyOf: ["ai_usage:read"] }],
+  },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

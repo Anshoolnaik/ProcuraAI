@@ -6,7 +6,7 @@ import { SessionGate, useSession } from "@/components/session";
 import { PriorityLabel, Stamp } from "@/components/stamp";
 import { ButtonLink, Empty, Loading, PageHeader, Sheet } from "@/components/ui";
 import { api, fetcher, qs } from "@/lib/api";
-import { date, humanize, money, moneyShort } from "@/lib/format";
+import { count, date, duration, humanize, money, moneyShort, usd } from "@/lib/format";
 import type { Dashboard, Me, Page, PurchaseOrder, PurchaseRequest } from "@/lib/types";
 
 type Task = { key: string; href: string; ref: string; title: string; note: string; status: string; priority?: string };
@@ -104,6 +104,7 @@ function DashboardBody() {
       {dash && (
         <>
           <Figures dash={dash} />
+          <AIFigures dash={dash} />
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
             <SpendChart months={dash.monthly_spend} />
             <Sheet title="Top suppliers by spend" flush>
@@ -145,6 +146,29 @@ function Figures({ dash }: { dash: Dashboard }) {
           <div className="text-[11.5px] uppercase tracking-wider text-graphite">{it.label}</div>
           <div className="figures mt-1 text-[19px] font-medium text-ink">{it.value}</div>
           {it.note && <div className="mt-0.5 text-[11.5px] text-faint">{it.note}</div>}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** AI activity for the organization, all time. Details live on the AI usage page. */
+function AIFigures({ dash }: { dash: Dashboard }) {
+  const items = [
+    { label: "AI requests", value: count(dash.ai_requests), note: `${dash.ai_failed_requests} failed` },
+    { label: "Tokens used", value: count(dash.ai_total_tokens) },
+    { label: "Estimated AI cost", value: usd(dash.ai_estimated_cost_usd), note: "at list price" },
+    { label: "Average AI processing time", value: duration(dash.ai_avg_latency_ms) },
+  ];
+  return (
+    <section aria-label="AI figures" className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule-soft xl:grid-cols-4">
+      {items.map((it) => (
+        <div key={it.label} className="flex items-baseline justify-between gap-3 bg-sheet px-5 py-3">
+          <div className="text-[11.5px] uppercase tracking-wider text-graphite">{it.label}</div>
+          <div className="text-right">
+            <div className="figures text-[15px] text-ink">{it.value}</div>
+            {it.note && <div className="text-[11px] text-faint">{it.note}</div>}
+          </div>
         </div>
       ))}
     </section>

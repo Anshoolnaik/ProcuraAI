@@ -62,6 +62,16 @@ def _clean_tables() -> Iterator[None]:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 
 
+@pytest.fixture(autouse=True)
+def _reset_ai_client() -> Iterator[None]:
+    """Each test gets a fresh AI client (tests may swap in one with scripted failures)."""
+    from app.ai.client import set_ai_client
+
+    set_ai_client(None)
+    yield
+    set_ai_client(None)
+
+
 @pytest.fixture
 def db() -> Iterator[Session]:
     session = SessionLocal()

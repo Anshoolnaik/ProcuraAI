@@ -27,8 +27,13 @@ class Settings(BaseSettings):
     llm_fallback_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "gemini-embedding-2"
     embedding_dim: int = 768
-    llm_timeout_seconds: float = 30.0
-    llm_max_retries: int = 3
+    llm_timeout_seconds: float = 45.0       # per attempt
+    llm_total_deadline_seconds: float = 120.0  # whole call, all retries and fallback included
+    llm_max_retries: int = 3                # attempts per model
+    llm_backoff_base_seconds: float = 1.0   # 1s, 2s, 4s ... plus jitter
+    llm_backoff_max_seconds: float = 20.0
+    llm_thinking_level: str = "low"
+    ai_requests_per_minute_per_org: int = 30  # our own limit, protects the shared free-tier quota
 
     upload_dir: str = "./uploads"
     max_upload_mb: int = 10

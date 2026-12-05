@@ -64,3 +64,18 @@ export const ACTION_LABELS: Record<string, string> = {
   rejected: "Rejected",
   delivered: "Marked delivered",
 };
+
+export function usd(value: string | number): string {
+  const n = Number(value);
+  // AI costs are fractions of a cent per call; show enough precision to be meaningful.
+  return `$${n < 1 ? n.toFixed(4) : n.toFixed(2)}`;
+}
+
+export function duration(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return "—";
+  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
+}
+
+export function count(n: number): string {
+  return n.toLocaleString("en-IN");
+}

@@ -214,5 +214,70 @@ export interface Dashboard {
   requests_by_status: Partial<Record<PRStatus, number>>;
   monthly_spend: { month: string; total: Money }[];
   top_suppliers: { id: string; name: string; spend: Money }[];
+  ai_requests: number;
+  ai_failed_requests: number;
+  ai_total_tokens: number;
+  ai_estimated_cost_usd: string;
+  ai_avg_latency_ms: number | null;
   as_of: string;
+}
+
+export interface AIUsageTotals {
+  requests: number;
+  successful: number;
+  failed: number;
+  success_rate: number | null;
+  fallback_used: number;
+  retries: number;
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: string;
+  avg_latency_ms: number | null;
+  p95_latency_ms: number | null;
+}
+
+export interface AIUsageGroup {
+  key: string;
+  requests: number;
+  failed: number;
+  total_tokens: number;
+  estimated_cost_usd: string;
+  avg_latency_ms: number | null;
+}
+
+export interface AIUsageRow {
+  id: string;
+  created_at: string;
+  operation: string;
+  model: string;
+  status: "success" | "failed";
+  fallback_used: boolean;
+  attempts: number;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost_usd: string;
+  latency_ms: number;
+  error_type: string | null;
+  workflow_run_id: string | null;
+}
+
+export interface AIUsage {
+  days: number;
+  totals: AIUsageTotals;
+  by_operation: AIUsageGroup[];
+  by_model: AIUsageGroup[];
+  errors: { error_type: string; count: number }[];
+  daily: { day: string; requests: number; total_tokens: number; estimated_cost_usd: string }[];
+  recent: AIUsageRow[];
+}
+
+export interface AIHealthCheck {
+  output: { status: string; message: string };
+  model: string;
+  fallback_used: boolean;
+  attempts: number;
+  input_tokens: number;
+  output_tokens: number;
+  latency_ms: number;
 }

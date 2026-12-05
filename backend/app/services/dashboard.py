@@ -5,7 +5,7 @@ average total of all quotations received for that purchase request; if only one 
 received, the baseline is the request's estimated budget. Savings = max(0, baseline - PO total),
 computed with services.pricing so the arithmetic is deterministic.
 
-AI metrics (requests, tokens, cost, latency) are added once AI usage is recorded (phase 4).
+AI metrics (requests, tokens, estimated cost, average latency) come from ai_requests.
 """
 from datetime import date
 from decimal import Decimal
@@ -19,6 +19,7 @@ from app.models.purchase_order import PurchaseOrder
 from app.models.purchase_request import PurchaseRequest
 from app.models.quotation import Quotation
 from app.models.supplier import Supplier
+from app.services.ai_usage import dashboard_ai_metrics
 from app.services.pricing import ZERO, money, savings_against
 
 SPENT_STATES = (POStatus.ISSUED, POStatus.DELIVERED)
@@ -106,5 +107,6 @@ def compute_dashboard(db: Session, ctx: TenantContext) -> dict:
         "top_suppliers": [
             {"id": sid, "name": name, "spend": money(spend)} for sid, name, spend in top_suppliers
         ],
+        **dashboard_ai_metrics(db, ctx),
         "as_of": date.today().isoformat(),
     }
