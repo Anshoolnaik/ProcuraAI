@@ -32,12 +32,12 @@ class DocumentOut(ORM):
     injection_findings: list[dict]
     uploaded_by: UploaderBrief
     created_at: datetime
+    latest_extraction_id: uuid.UUID | None = None
+    latest_extraction_status: str | None = None
 
 
 class DocumentDetail(DocumentOut):
     text: str
-    latest_extraction_id: uuid.UUID | None = None
-    latest_extraction_status: str | None = None
 
 
 class Issue(BaseModel):

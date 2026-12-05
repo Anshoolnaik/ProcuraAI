@@ -54,3 +54,8 @@ export function qs(params: Record<string, string | number | boolean | undefined 
   const s = sp.toString();
   return s ? `?${s}` : "";
 }
+
+/** Multipart upload through the same-origin pass-through (the browser sets the boundary). */
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  return api<T>(path, { method: "POST", body: form });
+}

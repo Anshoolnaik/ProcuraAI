@@ -79,14 +79,17 @@ export function Field({ label, hint, error, children }: {
 const CONTROL =
   "rounded-md border border-rule bg-sheet px-3 py-1.5 text-[14px] text-ink placeholder:text-faint focus:border-ballpoint focus:outline-none";
 
+/** Full width unless a width class is passed (e.g. w-24). */
+function widthOr(className: string | undefined) {
+  return /(^|\s)w-/.test(className ?? "") ? "" : "w-full";
+}
+
 export function Input(props: ComponentProps<"input">) {
-  return <input {...props} className={`${CONTROL} w-full ${props.className ?? ""}`} />;
+  return <input {...props} className={`${CONTROL} ${widthOr(props.className)} ${props.className ?? ""}`} />;
 }
 
 export function Select(props: ComponentProps<"select">) {
-  // Full width by default; pass a width class (e.g. w-auto) to size it to its content.
-  const width = /(^|\s)w-/.test(props.className ?? "") ? "" : "w-full";
-  return <select {...props} className={`${CONTROL} ${width} ${props.className ?? ""}`} />;
+  return <select {...props} className={`${CONTROL} ${widthOr(props.className)} ${props.className ?? ""}`} />;
 }
 
 export function Textarea(props: ComponentProps<"textarea">) {

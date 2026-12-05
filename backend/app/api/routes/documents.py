@@ -112,13 +112,27 @@ def list_documents(
     db: DB, ctx: Reader,
     kind: list[DocumentKind] | None = Query(default=None),
     purchase_request_id: uuid.UUID | None = None,
-) -> list[Document]:
+) -> list[DocumentOut]:
     stmt = readable(ctx, db)
     if kind:
         stmt = stmt.where(Document.kind.in_(kind))
     if purchase_request_id:
         stmt = stmt.where(Document.purchase_request_id == purchase_request_id)
-    return list(db.scalars(stmt.order_by(Document.created_at.desc())).unique())
+    docs = list(db.scalars(stmt.order_by(Document.created_at.desc())).unique())
+    # Latest extraction per document, in one query (newest first; first seen wins)
+    latest: dict[uuid.UUID, Extraction] = {}
+    for ex in db.scalars(select(Extraction).where(
+            Extraction.org_id == ctx.org_id, Extraction.document_id.in_([d.id for d in docs]),
+    ).order_by(Extraction.created_at.desc())):
+        latest.setdefault(ex.document_id, ex)
+    out = []
+    for d in docs:
+        item = DocumentOut.model_validate(d)
+        if d.id in latest:
+            item.latest_extraction_id = latest[d.id].id
+            item.latest_extraction_status = latest[d.id].status
+        out.append(item)
+    return out
 
 
 @router.get("/{doc_id}", response_model=DocumentDetail)

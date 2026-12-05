@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { DecisionDialog } from "@/components/decision-dialog";
+import { DocumentsPanel } from "@/components/documents-panel";
 import { QuotationForm } from "@/components/quotation-form";
 import { SessionGate, useSession } from "@/components/session";
 import { PriorityLabel, Stamp } from "@/components/stamp";
@@ -81,7 +82,7 @@ function RequestDetail() {
         ))}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Sheet flush>
             <dl className="grid grid-cols-2 gap-px bg-rule-soft sm:grid-cols-4">
@@ -116,6 +117,8 @@ function RequestDetail() {
               </Table>
             )}
           </Sheet>
+
+          <DocumentsPanel purchaseRequestId={pr.id} canAddQuotes={canAddQuote} />
 
           {can("quotation:read") && (
             <Sheet title="Quotations" flush aside={<span className="flex items-center gap-3">

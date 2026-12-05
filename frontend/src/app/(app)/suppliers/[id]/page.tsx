@@ -46,7 +46,7 @@ function SupplierProfile() {
         ))}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Sheet title="Products supplied" aside={`${s.products.length} listed`} flush>
             {s.products.length === 0 ? <Empty title="No products listed" /> : (

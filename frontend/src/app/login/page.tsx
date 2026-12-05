@@ -79,7 +79,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_480px]">
+    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_480px]">
       <section className="relative hidden overflow-hidden border-r border-rule bg-sheet lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Wordmark />
         <div className="max-w-[520px]">

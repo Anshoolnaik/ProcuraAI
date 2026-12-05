@@ -281,3 +281,122 @@ export interface AIHealthCheck {
   output_tokens: number;
   latency_ms: number;
 }
+
+export interface InjectionFinding {
+  pattern: string;
+  excerpt: string;
+}
+
+export interface DocumentItem {
+  id: string;
+  kind: "quotation" | "policy" | "contract" | "guideline" | "supporting";
+  title: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  page_count: number | null;
+  status: string;
+  error: string | null;
+  chunk_count: number;
+  purchase_request_id: string | null;
+  supplier_id: string | null;
+  injection_findings: InjectionFinding[];
+  uploaded_by: { id: string; full_name: string };
+  created_at: string;
+  latest_extraction_id: string | null;
+  latest_extraction_status: string | null;
+}
+
+export interface DocumentDetail extends DocumentItem {
+  text: string;
+}
+
+export interface ExtractedItem {
+  product_name: string;
+  quantity: string | null;
+  unit: string | null;
+  unit_price: string | null;
+  tax_rate_percent: string | null;
+  amount_stated: string | null;
+  available: boolean | null;
+}
+
+export interface ExtractedQuotation {
+  supplier_name: string;
+  supplier_email: string | null;
+  supplier_tax_id: string | null;
+  quotation_reference: string | null;
+  quote_date: string | null;
+  valid_until: string | null;
+  currency: string;
+  items: ExtractedItem[];
+  subtotal_stated: string | null;
+  tax_total_stated: string | null;
+  shipping_cost: string | null;
+  grand_total_stated: string | null;
+  delivery_days: number | null;
+  payment_terms: string | null;
+  payment_terms_days: number | null;
+  advance_payment_percent: string | null;
+  warranty_months: number | null;
+  warranty_text: string | null;
+  other_terms: string | null;
+  embedded_instructions: string[];
+}
+
+export interface ExtractionIssue {
+  severity: "error" | "warning" | "info";
+  code: string;
+  message: string;
+  field: string | null;
+}
+
+export interface Extraction {
+  id: string;
+  document_id: string;
+  status: "needs_review" | "confirmed" | "rejected" | "failed";
+  data: ExtractedQuotation | null;
+  original_data: ExtractedQuotation | null;
+  computed: { subtotal: string; tax_total: string; shipping_cost: string; total: string;
+              lines: { line_total: string; tax: string }[] } | null;
+  issues: ExtractionIssue[];
+  corrected_fields: string[];
+  supplier_id: string | null;
+  model: string | null;
+  error: string | null;
+  quotation_id: string | null;
+  review_comment: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface PolicyCitation {
+  source_id: string;
+  document_id: string;
+  document_title: string;
+  section: string | null;
+  quote: string;
+  verified: boolean;
+}
+
+export interface PolicySource {
+  source_id: string;
+  document_id: string;
+  document_title: string;
+  section: string | null;
+  excerpt: string;
+  score: number;
+  semantic_rank: number | null;
+  lexical_rank: number | null;
+}
+
+export interface PolicyAnswer {
+  answer: string;
+  confidence: "high" | "medium" | "low";
+  insufficient_context: boolean;
+  citations: PolicyCitation[];
+  sources: PolicySource[];
+  warnings: string[];
+  model: string | null;
+  latency_ms: number | null;
+}

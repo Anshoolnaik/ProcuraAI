@@ -29,6 +29,10 @@ const STATUS: Record<string, [string, Ink]> = {
   received: ["Received", "blue"],
   accepted: ["Accepted", "green"],
   expired: ["Expired", "grey"],
+  // extractions
+  needs_review: ["Needs review", "amber"],
+  confirmed: ["Confirmed", "green"],
+  failed: ["Failed", "red"],
   // suppliers
   active: ["Active", "green"],
   inactive: ["Inactive", "grey"],

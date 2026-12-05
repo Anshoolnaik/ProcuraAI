@@ -73,7 +73,7 @@ function DashboardBody() {
         actions={can("pr:create") && <ButtonLink href="/purchase-requests/new" variant="primary">New purchase request</ButtonLink>}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Sheet title="Waiting on you" flush>
           {loading ? <Loading /> : tasks.length === 0 ? (
             <Empty title="You're all caught up">New requests and orders that need you will appear here.</Empty>
@@ -81,7 +81,7 @@ function DashboardBody() {
             <ul>
               {tasks.map((t) => (
                 <li key={t.key} className="border-b border-rule-soft last:border-0">
-                  <Link href={t.href} className="grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-3 hover:bg-paper sm:grid-cols-[auto_1fr_auto]">
+                  <Link href={t.href} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 hover:bg-paper sm:grid-cols-[auto_1fr_auto]">
                     <span className="figures hidden w-27 text-[12.5px] text-graphite sm:block">{t.ref}</span>
                     <span className="min-w-0">
                       <span className="figures block text-[12px] text-graphite sm:hidden">{t.ref}</span>
@@ -105,7 +105,7 @@ function DashboardBody() {
         <>
           <Figures dash={dash} />
           <AIFigures dash={dash} />
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <SpendChart months={dash.monthly_spend} />
             <Sheet title="Top suppliers by spend" flush>
               {dash.top_suppliers.length === 0 ? <Empty title="No spend recorded yet" /> : (

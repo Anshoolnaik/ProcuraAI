@@ -96,7 +96,7 @@ function NewRequestForm() {
         <Sheet title="Items" aside={`${items.length} line${items.length === 1 ? "" : "s"}`}>
           <div className="space-y-3">
             {items.map((item, i) => (
-              <div key={i} className="grid items-end gap-3 border-b border-rule-soft pb-3 last:border-0 md:grid-cols-[1fr_100px_100px_150px_auto]">
+              <div key={i} className="grid items-end gap-3 border-b border-rule-soft pb-3 last:border-0 md:grid-cols-[minmax(0,1fr)_100px_100px_150px_auto]">
                 <Field label="Item">
                   <Input value={item.name} onChange={(e) => updateItem(i, { name: e.target.value })} placeholder="Item name or specification" />
                 </Field>
