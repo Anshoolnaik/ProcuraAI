@@ -18,7 +18,9 @@ from app.services.common import list_events, next_number
 router = APIRouter(prefix="/purchase-requests", tags=["purchase requests"])
 
 # Anyone who can see requests at all (own or all); visibility is narrowed in svc.visible_requests.
-Viewer = Annotated[TenantContext, Depends(tenant(Permission.PR_READ_OWN))]
+Viewer = Annotated[
+    TenantContext, Depends(tenant(Permission.PR_READ_OWN, Permission.PR_READ_ALL))
+]
 Creator = Annotated[TenantContext, Depends(tenant(Permission.PR_CREATE))]
 
 

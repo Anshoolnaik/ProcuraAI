@@ -6,20 +6,21 @@ import { Suspense, useState, type ReactNode } from "react";
 import { useOptionalSession } from "@/components/session";
 import { ROLE_LABELS } from "@/lib/format";
 
-type NavItem = { href: string; label: string; permission: string };
+// A link shows when the user holds any one of its permissions.
+type NavItem = { href: string; label: string; anyOf: string[] };
 
 // Navigation shows only what the signed-in role can use.
 const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Overview",
-    items: [{ href: "/dashboard", label: "Dashboard", permission: "pr:read_own" }],
+    items: [{ href: "/dashboard", label: "Dashboard", anyOf: ["pr:read_own", "pr:read_all"] }],
   },
   {
     group: "Purchasing",
     items: [
-      { href: "/purchase-requests", label: "Purchase requests", permission: "pr:read_own" },
-      { href: "/purchase-orders", label: "Purchase orders", permission: "po:read" },
-      { href: "/suppliers", label: "Suppliers", permission: "supplier:read" },
+      { href: "/purchase-requests", label: "Purchase requests", anyOf: ["pr:read_own", "pr:read_all"] },
+      { href: "/purchase-orders", label: "Purchase orders", anyOf: ["po:read"] },
+      { href: "/suppliers", label: "Suppliers", anyOf: ["supplier:read"] },
     ],
   },
 ];
@@ -99,7 +100,7 @@ function NavLinks({ can, pathname, onNavigate }: {
   return (
     <nav aria-label="Main" className="flex flex-1 flex-col gap-6 px-3 py-5">
       {NAV.map(({ group, items }) => {
-        const visible = items.filter((i) => can(i.permission));
+        const visible = items.filter((i) => i.anyOf.some(can));
         if (!visible.length) return null;
         return (
           <div key={group}>

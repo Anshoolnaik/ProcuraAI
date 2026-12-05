@@ -49,13 +49,15 @@ def require(permission: Permission):
     return checker
 
 
-def tenant(permission: Permission):
-    """Dependency factory for tenant endpoints: checks the permission and returns a TenantContext.
-    Users without an organization (Super Admin) cannot access tenant data at all."""
+def tenant(*permissions: Permission):
+    """Dependency factory for tenant endpoints: the user must hold at least one of `permissions`
+    (e.g. pr:read_own OR pr:read_all); returns a TenantContext. Users without an organization
+    (Super Admin) cannot access tenant data at all."""
 
     def checker(user: CurrentUser) -> TenantContext:
-        if not has_permission(user.role, permission):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Missing permission: {permission}")
+        if not any(has_permission(user.role, p) for p in permissions):
+            needed = " or ".join(permissions)
+            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Missing permission: {needed}")
         if user.org_id is None:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Tenant data requires an organization")
         return TenantContext(user_id=user.id, org_id=user.org_id, role=Role(user.role))
