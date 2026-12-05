@@ -254,11 +254,10 @@ def compare_stage(c: RunCtx) -> ComparisonOutput:
     )
 
 
-def policy_stage(c: RunCtx) -> PolicyOutput:
-    pr = c.pr
-    quotes = _open_quotations(c.db, pr)
-    org = c.db.get(Organization, pr.org_id)
-    extraction_of = {ex.quotation_id: ex for ex in c.db.scalars(select(Extraction).where(
+def rule_input(db: Session, pr: PurchaseRequest, quotes: list[Quotation]
+               ) -> tuple[policy_rules.RuleInput, dict]:
+    """Facts the deterministic policy rules need, plus each quotation's free-text terms."""
+    extraction_of = {ex.quotation_id: ex for ex in db.scalars(select(Extraction).where(
         Extraction.quotation_id.in_([q.id for q in quotes])))}
     advance = {}
     other_terms = {}
@@ -267,17 +266,26 @@ def policy_stage(c: RunCtx) -> PolicyOutput:
         if data.get("advance_payment_percent") not in (None, ""):
             advance[q.id] = Decimal(data["advance_payment_percent"])
         other_terms[q.id] = data.get("other_terms")
+    return policy_rules.RuleInput(pr=pr, quotations=quotes,
+                                  injection_flagged=_injection_flags(db, quotes),
+                                  advance_pct=advance, today=date.today()), other_terms
+
+
+def org_policy(db: Session, org_id) -> dict:
+    org = db.get(Organization, org_id)
+    return (org.settings or {}).get("policy", {})
+
+
+def policy_stage(c: RunCtx) -> PolicyOutput:
+    pr = c.pr
+    quotes = _open_quotations(c.db, pr)
+    inp, other_terms = rule_input(c.db, pr, quotes)
 
     codes = list(policy_rules.RULE_QUERIES)
     hits = search_batch(c.db, c.tenant, [policy_rules.RULE_QUERIES[k] for k in codes], k=1,
                         operation="policy_citation_search")
     citations = {code: policy_rules.to_citation(h) for code, h in zip(codes, hits, strict=True)}
-    checks = policy_rules.evaluate(
-        (org.settings or {}).get("policy", {}),
-        policy_rules.RuleInput(pr=pr, quotations=quotes, injection_flagged=_injection_flags(c.db, quotes),
-                               advance_pct=advance, today=date.today()),
-        citations,
-    )
+    checks = policy_rules.evaluate(org_policy(c.db, pr.org_id), inp, citations)
     findings, ai_error = [], None
     try:
         findings = review_terms(c.db, c.tenant, quotes, other_terms, c.run.id)

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.errors import AIError
 from app.api.routes import (
+    assistant,
     ai, auth, dashboard, documents, extractions, knowledge, organizations, workflows, purchase_orders, purchase_requests, quotations, suppliers,
     users,
 )
@@ -65,6 +66,7 @@ app.include_router(documents.router)
 app.include_router(extractions.router)
 app.include_router(knowledge.router)
 app.include_router(workflows.router)
+app.include_router(assistant.router)
 
 
 @app.exception_handler(AIError)
