@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { DecisionDialog } from "@/components/decision-dialog";
+import { QuotationForm } from "@/components/quotation-form";
 import { SessionGate, useSession } from "@/components/session";
 import { PriorityLabel, Stamp } from "@/components/stamp";
 import { Timeline } from "@/components/timeline";
@@ -49,6 +50,7 @@ function RequestDetail() {
     can("po:read") ? `/purchase-orders${qs({ purchase_request_id: id, limit: 10 })}` : null, fetcher);
   const [action, setAction] = useState<string | null>(null);
   const [orderFrom, setOrderFrom] = useState<Quotation | null>(null);
+  const [addingQuote, setAddingQuote] = useState(false);
 
   if (error) return <ErrorNote>{error.status === 404 ? "This purchase request doesn't exist or isn't visible to you." : error.message}</ErrorNote>;
   if (!pr) return <Loading />;
@@ -56,6 +58,8 @@ function RequestDetail() {
   const openOrder = orders.data?.items.find((o) => o.status !== "cancelled");
   const canOrder = pr.status === "approved" && can("po:create") && !openOrder;
   const cfg = action ? ACTIONS[action] : null;
+  // Same states the API accepts quotations for (services/quotations.py QUOTABLE_PR_STATES).
+  const canAddQuote = can("quotation:manage") && ["submitted", "under_review", "approved"].includes(pr.status);
   const lowest = quotes.data?.items.reduce<Quotation | null>(
     (best, q) => (!best || Number(q.total) < Number(best.total) ? q : best), null);
 
@@ -114,7 +118,10 @@ function RequestDetail() {
           </Sheet>
 
           {can("quotation:read") && (
-            <Sheet title="Quotations" aside={quotes.data ? `${quotes.data.total} received` : undefined} flush>
+            <Sheet title="Quotations" flush aside={<span className="flex items-center gap-3">
+              {quotes.data && `${quotes.data.total} received`}
+              {canAddQuote && !addingQuote && <Button onClick={() => setAddingQuote(true)}>Add quotation</Button>}
+            </span>}>
               {!quotes.data ? <Loading /> : quotes.data.items.length === 0 ? (
                 <Empty title="No quotations yet">Quotations from suppliers for this request will be compared here.</Empty>
               ) : (
@@ -142,6 +149,14 @@ function RequestDetail() {
                 </Table>
               )}
             </Sheet>
+          )}
+
+          {addingQuote && (
+            <QuotationForm
+              purchaseRequestId={pr.id} currency={pr.currency} prItems={pr.items}
+              onCancel={() => setAddingQuote(false)}
+              onSaved={async () => { setAddingQuote(false); await quotes.mutate(); }}
+            />
           )}
 
           {openOrder && (
