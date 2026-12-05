@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/uploads/
+
+# Node
+node_modules/
+.next/
+frontend/out/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
