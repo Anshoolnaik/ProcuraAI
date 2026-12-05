@@ -1,0 +1,34 @@
+SUNDARAM BEARINGS & DRIVES
+Survey No. 112, Ambattur Industrial Estate, Chennai
+sales@sundaram.example.com   GSTIN 33SBDPL7710M1Z8
+
+QUOTATION
+
+Quote ref     : SBD/QTN/2026/0932
+Date          : 02-Dec-2026
+Valid till    : 15-Jan-2027
+Customer      : Vantora Precision Works
+Enquiry       : PR-2026-0007 (Line 2 retooling)
+
+------------------------------------------------------------------------
+Sl  Item                                   Qty    Unit   Rate (INR)   GST
+------------------------------------------------------------------------
+1   Carbide CNC turning inserts CNMG       100    box    4,300.00     18%
+    120408 (imported grade)
+2   Ball bearing 6205-2RS, sealed          400    nos      285.00     18%
+------------------------------------------------------------------------
+
+Basic value                 : INR 5,44,000.00
+GST 18%                     : INR   97,920.00
+Freight                     : Free delivery
+TOTAL                       : INR 6,41,920.00
+
+TERMS AND CONDITIONS
+1. Delivery: 18 days from receipt of PO. Inserts are imported; bearings ex-stock.
+2. Payment: 30 days credit from date of invoice.
+3. Warranty: 18 months from supply for bearings; inserts replaced if found defective on receipt.
+4. Prices valid till date mentioned above.
+
+Thanking you,
+Deepak Verma
+Sundaram Bearings & Drives
