@@ -33,6 +33,16 @@ const STATUS: Record<string, [string, Ink]> = {
   needs_review: ["Needs review", "amber"],
   confirmed: ["Confirmed", "green"],
   failed: ["Failed", "red"],
+  // workflow runs and stages
+  queued: ["Queued", "grey"],
+  running: ["Running", "blue"],
+  waiting_review: ["Needs review", "amber"],
+  waiting_approval: ["Awaiting decision", "amber"],
+  completed: ["Completed", "green"],
+  pending: ["Pending", "grey"],
+  succeeded: ["Done", "green"],
+  waiting: ["Waiting", "amber"],
+  skipped: ["Skipped", "grey"],
   // suppliers
   active: ["Active", "green"],
   inactive: ["Inactive", "grey"],

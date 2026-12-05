@@ -400,3 +400,114 @@ export interface PolicyAnswer {
   model: string | null;
   latency_ms: number | null;
 }
+
+export interface WorkflowStep {
+  name: string;
+  label: string;
+  status: "pending" | "running" | "succeeded" | "failed" | "waiting" | "skipped";
+  attempts: number;
+  output: Record<string, unknown> | null;
+  error: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_ms: number | null;
+}
+
+export interface WorkflowRun {
+  id: string;
+  purchase_request_id: string;
+  status: "queued" | "running" | "waiting_review" | "waiting_approval" | "completed" | "failed" | "cancelled";
+  current_stage: string | null;
+  weights: Record<string, string>;
+  executions: number;
+  error: string | null;
+  result: { outcome?: string; quotation_id?: string | null; purchase_order_id?: string | null };
+  decision: { action: string; quotation_id: string | null; overridden: boolean; decided_by_name: string;
+              comment: string | null; decided_at: string } | null;
+  created_by_id: string;
+  queued_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+}
+
+export interface WorkflowRunDetail extends WorkflowRun {
+  steps: WorkflowStep[];
+  events: { action: string; comment: string | null; actor: string; created_at: string }[];
+}
+
+export interface CandidateScore {
+  quotation_id: string;
+  supplier_id: string;
+  supplier_name: string;
+  reference: string | null;
+  total: string;
+  delivery_days: number | null;
+  payment_terms: string | null;
+  payment_terms_days: number | null;
+  warranty: string | null;
+  availability: string;
+  performance: string;
+  criteria: Record<string, string>;
+  weighted_score: string;
+  rank: number;
+  eligible: boolean;
+  disqualifications: string[];
+  notes: string[];
+  injection_flagged: boolean;
+}
+
+export interface PolicyCitationRef {
+  document_id: string;
+  document_title: string;
+  section: string | null;
+  excerpt: string;
+}
+
+export interface PolicyCheckResult {
+  code: string;
+  title: string;
+  quotation_id: string | null;
+  supplier_name: string | null;
+  outcome: "pass" | "fail" | "warning" | "info";
+  detail: string;
+  citation: PolicyCitationRef | null;
+}
+
+export interface AIPolicyFinding {
+  quotation_id: string;
+  supplier_name: string;
+  concern: string;
+  severity: "high" | "medium" | "low";
+  citation: PolicyCitationRef | null;
+  quote: string | null;
+  verified: boolean;
+}
+
+export interface ComparisonResult {
+  weights: Record<string, string>;
+  candidates: CandidateScore[];
+  lowest_total: string | null;
+  average_total: string | null;
+}
+
+export interface PolicyResult {
+  checks: PolicyCheckResult[];
+  ai_findings: AIPolicyFinding[];
+  compliant_quotation_ids: string[];
+  ai_review_error: string | null;
+}
+
+export interface RecommendationResult {
+  recommended_quotation_id: string | null;
+  supplier_name: string | null;
+  total: string | null;
+  weighted_score: string | null;
+  estimated_savings: string | null;
+  requires_director_approval: boolean;
+  reasons: string[];
+  blockers: string[];
+  explanation: string;
+  explanation_source: "ai" | "template";
+  explanation_note: string | null;
+}

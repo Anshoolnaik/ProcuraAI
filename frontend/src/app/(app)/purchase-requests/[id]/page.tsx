@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { DecisionDialog } from "@/components/decision-dialog";
+import { AnalysisPanel } from "@/components/analysis-panel";
 import { DocumentsPanel } from "@/components/documents-panel";
 import { QuotationForm } from "@/components/quotation-form";
 import { SessionGate, useSession } from "@/components/session";
@@ -119,6 +120,10 @@ function RequestDetail() {
           </Sheet>
 
           <DocumentsPanel purchaseRequestId={pr.id} canAddQuotes={canAddQuote} />
+
+          {(can("workflow:run") || can("workflow:approve")) && ["submitted", "under_review", "approved"].includes(pr.status) && (
+            <AnalysisPanel purchaseRequestId={pr.id} />
+          )}
 
           {can("quotation:read") && (
             <Sheet title="Quotations" flush aside={<span className="flex items-center gap-3">
