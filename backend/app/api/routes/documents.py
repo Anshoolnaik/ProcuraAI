@@ -7,21 +7,19 @@ from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.agents.extraction import (
-    OPERATION as EXTRACTION_OP, match_supplier, review_extraction, run_extraction,
-)
+from app.agents.extraction import OPERATION as EXTRACTION_OP
 from app.ai.client import AICallContext
 from app.ai.errors import AIError
 from app.api.deps import DB, tenant
 from app.core.permissions import Permission
 from app.db.tenant import TenantContext, get_scoped_or_404
 from app.models.document import Document, Extraction
-from app.models.enums import KNOWLEDGE_KINDS, DocumentKind, EntityType, ExtractionStatus
+from app.models.enums import KNOWLEDGE_KINDS, DocumentKind
 from app.models.purchase_request import PurchaseRequest
 from app.models.supplier import Supplier
 from app.schemas.documents import DocumentDetail, DocumentOut, ExtractionOut
 from app.services import documents as files
-from app.services.common import record_event
+from app.services.extractions import extract_document
 from app.services.knowledge import ingest_document
 from app.services.purchase_requests import get_visible_or_404, visible_requests
 
@@ -176,15 +174,7 @@ def extract_quotation(doc_id: uuid.UUID, db: DB, ctx: Extractor) -> Extraction:
     doc = get_scoped_or_404(db, Document, doc_id, ctx)
     if doc.kind != DocumentKind.QUOTATION:
         raise HTTPException(status.HTTP_409_CONFLICT, "Only quotation documents can be extracted")
-    extraction = Extraction(org_id=ctx.org_id, document_id=doc.id,
-                            status=ExtractionStatus.NEEDS_REVIEW)
-    try:
-        outcome = run_extraction(doc.text, _ai_ctx(ctx, EXTRACTION_OP))
-    except AIError as e:
-        extraction.status, extraction.error = ExtractionStatus.FAILED, e.public_message
-        db.add(extraction)
-        db.commit()
-        return extraction
+    return extract_document(db, ctx, doc, _ai_ctx(ctx, EXTRACTION_OP))
     supplier = match_supplier(db, ctx.org_id, outcome.data)
     computed, issues = review_extraction(outcome.data, supplier, doc.injection_findings)
     data = outcome.data.model_dump()

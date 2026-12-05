@@ -141,6 +141,9 @@ class AIClient:
         self.clock = clock
         self.recorder = recorder
         self.limiter = limiter or OrgRateLimiter(self.settings.ai_requests_per_minute_per_org, clock)
+        # model -> clock time until which it is skipped (its quota window is closed)
+        self._cooldown: dict[str, float] = {}
+        self._cooldown_lock = threading.Lock()
 
     @property
     def models(self) -> list[str]:
@@ -164,8 +167,9 @@ class AIClient:
 
         try:
             self.limiter.acquire(ctx.org_id)
-            for index, model in enumerate(self.models):
-                stats.fallback_used = index > 0
+            models = self._available_models()
+            for index, model in enumerate(models):
+                stats.fallback_used = model != self.models[0]
                 for attempt in range(1, s.llm_max_retries + 1):
                     remaining = s.llm_total_deadline_seconds - (self.clock() - stats.started)
                     if remaining <= 0:
@@ -200,8 +204,18 @@ class AIClient:
                         last_error = e
                         if not e.retryable:
                             raise
-                        if attempt < s.llm_max_retries:
-                            self.sleep(self._backoff(attempt, e.retry_after))
+                        if attempt == s.llm_max_retries:
+                            break
+                        wait = self._backoff(attempt, e.retry_after)
+                        if wait is None:
+                            # The provider says this model's quota reopens later than we are
+                            # willing to wait: rest it and move to the fallback now.
+                            self._rest(model, e.retry_after)
+                            break
+                        remaining = s.llm_total_deadline_seconds - (self.clock() - stats.started)
+                        if wait >= remaining:
+                            raise AITimeout("total deadline would be exceeded while backing off")
+                        self.sleep(wait)
             raise last_error or AIError("no model attempted")
         except AIError as e:
             self._failure(ctx, stats, prompt, e)
@@ -230,7 +244,10 @@ class AIClient:
                     except AIError as e:
                         if not e.retryable or attempt == s.llm_max_retries:
                             raise
-                        self.sleep(self._backoff(attempt, e.retry_after))
+                        wait = self._backoff(attempt, e.retry_after)
+                        if wait is None:
+                            raise  # no fallback embedding model: fail fast and clearly
+                        self.sleep(wait)
                 if any(len(v) != s.embedding_dim for v in res.vectors):
                     raise AIInvalidOutput("embedding has wrong dimension")
                 vectors.extend(res.vectors)
@@ -244,12 +261,28 @@ class AIClient:
 
     # --- internals --------------------------------------------------------------------------
 
-    def _backoff(self, attempt: int, retry_after: float | None) -> float:
+    def _backoff(self, attempt: int, retry_after: float | None) -> float | None:
+        """Exponential backoff with jitter, capped at llm_backoff_max_seconds. Returns None when the
+        provider asks us to wait longer than that cap (e.g. a quota window), meaning: don't wait,
+        try the fallback model instead."""
         s = self.settings
-        delay = s.llm_backoff_base_seconds * (2 ** (attempt - 1))
-        if retry_after:
-            delay = max(delay, retry_after)
-        return min(s.llm_backoff_max_seconds, delay) + random.uniform(0, 0.25 * delay)
+        if retry_after and retry_after > s.llm_backoff_max_seconds:
+            return None
+        delay = min(s.llm_backoff_max_seconds,
+                    max(s.llm_backoff_base_seconds * (2 ** (attempt - 1)), retry_after or 0))
+        return delay + random.uniform(0, 0.25 * delay)  # jitter on the capped delay
+
+    def _rest(self, model: str, seconds: float | None) -> None:
+        with self._cooldown_lock:
+            self._cooldown[model] = self.clock() + min(seconds or 60, 3600)
+
+    def _available_models(self) -> list[str]:
+        """Models not resting after a quota error. If every model is resting, try them anyway:
+        the provider may have reopened early, and the call will fail cleanly if not."""
+        now = self.clock()
+        with self._cooldown_lock:
+            ready = [m for m in self.models if self._cooldown.get(m, 0) <= now]
+        return ready or self.models
 
     def _latency_ms(self, stats: CallStats) -> int:
         return int((self.clock() - stats.started) * 1000)

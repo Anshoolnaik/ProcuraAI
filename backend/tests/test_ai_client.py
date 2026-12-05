@@ -170,6 +170,27 @@ def test_embeddings_deterministic_and_similarity_tracks_overlap(db, make_client)
     assert cos(a, b) > cos(a, c)
 
 
+def test_quota_exhaustion_switches_model_without_sleeping(db, make_client):
+    """Regression: Gemini's daily quota error carries retryDelay=42696s. The client must not wait
+    (an uncapped jitter once slept for hours); it rests the model and uses the fallback at once."""
+    client, provider, sleeps = make_client(faults=["quota_exhausted", None, None])
+    first = call(client)
+    assert first.model == "mock-fallback" and sleeps == []
+    second = call(client)  # the exhausted model is resting: no wasted call to it
+    assert second.model == "mock-fallback"
+    assert provider.calls == ["mock", "mock-fallback", "mock-fallback"]
+
+
+def test_backoff_is_capped_including_jitter(make_client):
+    client, _, _ = make_client()
+    cap = client.settings.llm_backoff_max_seconds
+    for attempt in range(1, 8):
+        for retry_after in (None, 0.5, cap, cap - 1):
+            wait = client._backoff(attempt, retry_after)
+            assert wait is not None and wait <= cap * 1.25
+    assert client._backoff(1, cap + 1) is None
+
+
 # --- API ------------------------------------------------------------------------------------
 
 def test_health_check_and_usage_endpoints(client, make_org, make_user, auth, make_client):

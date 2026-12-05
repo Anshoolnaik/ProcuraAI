@@ -1,4 +1,6 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -8,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.errors import AIError
 from app.api.routes import (
-    ai, auth, dashboard, documents, extractions, knowledge, organizations, purchase_orders, purchase_requests, quotations, suppliers,
+    ai, auth, dashboard, documents, extractions, knowledge, organizations, workflows, purchase_orders, purchase_requests, quotations, suppliers,
     users,
 )
 from app.core.config import get_settings
@@ -24,7 +26,23 @@ if not _app_log.handlers:
     _app_log.addHandler(_handler)
 _app_log.setLevel(logging.INFO)
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Starts the background workflow worker with the API (disable with WORKFLOW_WORKER_ENABLED)."""
+    worker = None
+    if settings.workflow_worker_enabled:
+        from app.workflows.worker import Worker
+
+        worker = Worker()
+        worker.start()
+    yield
+    if worker:
+        worker.stop()
+
+
+app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,6 +64,7 @@ app.include_router(ai.router)
 app.include_router(documents.router)
 app.include_router(extractions.router)
 app.include_router(knowledge.router)
+app.include_router(workflows.router)
 
 
 @app.exception_handler(AIError)

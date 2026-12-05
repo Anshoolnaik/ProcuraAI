@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     ai_requests_per_minute_per_org: int = 30  # our own limit, protects the shared free-tier quota
 
     upload_dir: str = "./uploads"
+    workflow_worker_enabled: bool = True  # background execution of workflow runs
     max_upload_mb: int = 10
 
 

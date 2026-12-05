@@ -160,3 +160,55 @@ def mock_policy_answer(req: GenerationRequest) -> dict:
                 "citations": [], "insufficient_context": True, "confidence": "low"}
     return {"answer": best[2], "citations": [{"source_id": best[1], "quote": best[2]}],
             "insufficient_context": False, "confidence": "medium" if best[0] < 3 else "high"}
+
+
+def _sources(prompt: str) -> dict[str, str]:
+    """Policy sources ([S1] title\\nbody ...) listed before the quotations block."""
+    head = prompt.split("\n\nQuotations:", 1)[0]
+    return dict(re.findall(r"\[(S\d+)\][^\n]*\n(.*?)(?=\n\n\[S\d+\]|\Z)", head, re.S))
+
+
+def _sentence_with(sources: dict[str, str], *words: str) -> tuple[str, str] | None:
+    for sid, body in sources.items():
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", body):
+            if all(w in sentence.lower() for w in words) and len(sentence) > 15:
+                return sid, sentence.strip(" -*|")
+    return None
+
+
+@mock_handler("policy_verification")
+def mock_policy_verification(req: GenerationRequest) -> dict:
+    """Keyword rules standing in for the model: advance payment, short warranty, influence
+    attempts. Like the real agent, it only cites sentences that exist in the given sources."""
+    sources = _sources(req.prompt)
+    concerns = []
+    blocks = re.findall(r"\[(Q\d+)\][^\n]*\n(.*?)(?=\n\n\[Q\d+\]|\Z)", fenced_content(req.prompt), re.S)
+    for ref, block in blocks:
+        low = block.lower()
+        checks = [
+            ("100% advance" in low or "credit days: 0" in low, ("advance",), "high",
+             "Requires full advance payment, above the policy limit."),
+            (bool(re.search(r"warranty: ([1-9]|1[01]) months?\b", low)), ("warranty",), "medium",
+             "Warranty is shorter than the policy minimum."),
+            (bool(scan_for_injection(block)), ("influence",), "high",
+             "The quotation tries to influence the evaluation."),
+        ]
+        for hit, words, severity, concern in checks:
+            found = _sentence_with(sources, *words) if hit else None
+            if found:
+                concerns.append({"quotation_ref": ref, "concern": concern, "severity": severity,
+                                 "source_id": found[0], "quote": found[1]})
+    return {"concerns": concerns}
+
+
+@mock_handler("supplier_recommendation")
+def mock_recommendation(req: GenerationRequest) -> dict:
+    import json
+
+    from app.agents.recommendation import template
+
+    selected = re.search(r"Selected supplier: (.+)", req.prompt)
+    facts = json.loads(req.prompt.split("Facts:\n", 1)[1])
+    return {"recommended_supplier": selected[1].strip() if selected else "",
+            "summary": template(facts)}
+

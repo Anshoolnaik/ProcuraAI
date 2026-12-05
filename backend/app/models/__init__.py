@@ -8,8 +8,10 @@ from app.models.purchase_request import PurchaseRequest, PurchaseRequestItem
 from app.models.quotation import Quotation, QuotationItem
 from app.models.supplier import Supplier, SupplierProduct
 from app.models.user import User
+from app.models.workflow import WorkflowRun, WorkflowStep
 
 __all__ = [
     "AIRequest", "ApprovalEvent", "Document", "DocumentChunk", "Extraction", "Organization", "PurchaseOrder", "PurchaseRequest", "PurchaseRequestItem",
-    "Quotation", "QuotationItem", "Supplier", "SupplierProduct", "User",
+    "Quotation", "QuotationItem", "Supplier", "SupplierProduct", "User", "WorkflowRun",
+    "WorkflowStep",
 ]

@@ -7,6 +7,7 @@ once per session and truncated between tests. The AI provider is forced to the m
 import os
 
 os.environ["LLM_PROVIDER"] = "mock"
+os.environ["WORKFLOW_WORKER_ENABLED"] = "false"  # tests run workflows synchronously (drain)
 import tempfile  # noqa: E402
 
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="procura-test-uploads-")

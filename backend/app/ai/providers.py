@@ -178,7 +178,8 @@ class MockProvider:
     """Deterministic, offline provider.
 
     `faults` lets tests script failures: each call pops the next entry ("timeout", "rate_limit",
-    "server_error", "not_found", "invalid_json", "schema_violation", or None for success)."""
+    "quota_exhausted", "server_error", "not_found", "invalid_json", "schema_violation", or None for
+    success)."""
 
     name: str = "mock"
     faults: deque = field(default_factory=deque)
@@ -194,6 +195,8 @@ class MockProvider:
             raise AITimeout("mock timeout")
         if fault == "rate_limit":
             raise AIRateLimited("mock 429", retry_after=0.01)
+        if fault == "quota_exhausted":  # like Gemini's daily free-tier quota error
+            raise AIRateLimited("mock 429 quota", retry_after=42696)
         if fault == "server_error":
             raise AIProviderUnavailable("mock 503")
         if fault == "not_found":

@@ -150,6 +150,45 @@ def search(db: Session, ctx: TenantContext, question: str, *, k: int = 6, operat
     return [Hit(chunks[cid], scores[cid], *ranks[cid]) for cid in top if cid in chunks]
 
 
+def search_batch(db: Session, ctx: TenantContext, queries: list[str], *, k: int = 1,
+                 operation: str = "policy_citation_search") -> list[list[Hit]]:
+    """Several searches with one embedding call (one vector per query), same hybrid ranking.
+    Used to attach a policy citation to each rule check without N separate AI calls."""
+    if not queries:
+        return []
+    embed = get_ai_client().embed(
+        AICallContext(org_id=ctx.org_id, user_id=ctx.user_id, operation=operation),
+        queries, task="RETRIEVAL_QUERY",
+    )
+    results = []
+    for question, qvec in zip(queries, embed.vectors, strict=True):
+        semantic = db.execute(
+            select(DocumentChunk.id).where(DocumentChunk.org_id == ctx.org_id,
+                                           DocumentChunk.embedding_model == embed.model)
+            .order_by(DocumentChunk.embedding.cosine_distance(qvec)).limit(20)
+        ).scalars().all()
+        lexical: list = []
+        tsq = _ts_query(question)
+        if tsq:
+            query = func.to_tsquery("english", tsq)
+            lexical = db.execute(
+                select(DocumentChunk.id).where(DocumentChunk.org_id == ctx.org_id,
+                                               DocumentChunk.tsv.op("@@")(query))
+                .order_by(func.ts_rank_cd(DocumentChunk.tsv, query).desc()).limit(20)
+            ).scalars().all()
+        scores: dict = {}
+        ranks: dict = {}
+        for arm, ids in enumerate((semantic, lexical)):
+            for rank, cid in enumerate(ids, start=1):
+                scores[cid] = scores.get(cid, 0.0) + 1.0 / (RRF_K + rank)
+                ranks.setdefault(cid, [None, None])[arm] = rank
+        top = sorted(scores, key=scores.get, reverse=True)[:k]
+        chunks = {c.id: c for c in db.scalars(select(DocumentChunk).where(
+            DocumentChunk.id.in_(top), DocumentChunk.org_id == ctx.org_id))} if top else {}
+        results.append([Hit(chunks[c], scores[c], *ranks[c]) for c in top if c in chunks])
+    return results
+
+
 def knowledge_stats(db: Session, ctx: TenantContext) -> dict:
     row = db.execute(text(
         "SELECT count(DISTINCT document_id), count(*) FROM document_chunks WHERE org_id = :org"
