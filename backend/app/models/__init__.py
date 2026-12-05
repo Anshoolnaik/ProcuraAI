@@ -1,5 +1,13 @@
 """Import every model so Base.metadata is complete (used by Alembic and tests)."""
+from app.models.approval import ApprovalEvent
 from app.models.organization import Organization
+from app.models.purchase_order import PurchaseOrder
+from app.models.purchase_request import PurchaseRequest, PurchaseRequestItem
+from app.models.quotation import Quotation, QuotationItem
+from app.models.supplier import Supplier, SupplierProduct
 from app.models.user import User
 
-__all__ = ["Organization", "User"]
+__all__ = [
+    "ApprovalEvent", "Organization", "PurchaseOrder", "PurchaseRequest", "PurchaseRequestItem",
+    "Quotation", "QuotationItem", "Supplier", "SupplierProduct", "User",
+]

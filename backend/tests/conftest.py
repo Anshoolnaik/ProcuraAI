@@ -16,6 +16,7 @@ os.environ["DATABASE_URL"] = _base_url
 
 from collections.abc import Callable, Iterator  # noqa: E402
 
+import bcrypt  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
@@ -23,13 +24,14 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 import app.models  # noqa: E402,F401
 from app.core.permissions import Role  # noqa: E402
-from app.core.security import hash_password  # noqa: E402
 from app.db.session import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Organization, User  # noqa: E402
 
 TEST_PASSWORD = "Password123!"
-_PW_HASH = hash_password(TEST_PASSWORD)  # hash once; bcrypt is deliberately slow
+# Hash once with the minimum bcrypt cost: verification speed is set by the hash, and
+# production cost (12) would add ~0.25s to every test login.
+_PW_HASH = bcrypt.hashpw(TEST_PASSWORD.encode(), bcrypt.gensalt(rounds=4)).decode()
 
 
 def _ensure_database() -> None:

@@ -31,6 +31,7 @@ class Permission(StrEnum):
     # Suppliers & quotations
     SUPPLIER_READ = "supplier:read"
     SUPPLIER_MANAGE = "supplier:manage"
+    QUOTATION_READ = "quotation:read"        # supplier prices are commercially sensitive
     QUOTATION_MANAGE = "quotation:manage"
     # Documents, knowledge base, AI
     DOCUMENT_UPLOAD = "document:upload"
@@ -54,13 +55,13 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.SUPER_ADMIN: frozenset({P.ORG_MANAGE, P.PLATFORM_METRICS, P.USER_MANAGE}),
     Role.ORG_ADMIN: frozenset({
         P.USER_MANAGE, P.SETTINGS_MANAGE, P.DASHBOARD_READ, P.AI_USAGE_READ,
-        P.PR_READ_ALL, P.SUPPLIER_READ, P.SUPPLIER_MANAGE, P.KB_MANAGE, P.KB_QUERY,
+        P.PR_READ_ALL, P.SUPPLIER_READ, P.SUPPLIER_MANAGE, P.QUOTATION_READ, P.KB_MANAGE, P.KB_QUERY,
         P.DOCUMENT_UPLOAD, P.PO_READ,
     }),
     Role.PROCUREMENT_MANAGER: frozenset({
         P.DASHBOARD_READ, P.AI_USAGE_READ,
         P.PR_CREATE, P.PR_READ_OWN, P.PR_READ_ALL, P.PR_REVIEW,
-        P.SUPPLIER_READ, P.SUPPLIER_MANAGE, P.QUOTATION_MANAGE,
+        P.SUPPLIER_READ, P.SUPPLIER_MANAGE, P.QUOTATION_READ, P.QUOTATION_MANAGE,
         P.DOCUMENT_UPLOAD, P.KB_MANAGE, P.KB_QUERY, P.WORKFLOW_RUN,
         P.PO_READ, P.PO_CREATE,
     }),
@@ -69,7 +70,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     }),
     Role.APPROVER: frozenset({
         P.DASHBOARD_READ, P.PR_READ_OWN, P.PR_READ_ALL, P.PR_APPROVE,
-        P.SUPPLIER_READ, P.KB_QUERY, P.WORKFLOW_APPROVE, P.PO_READ, P.PO_APPROVE,
+        P.SUPPLIER_READ, P.QUOTATION_READ, P.KB_QUERY, P.WORKFLOW_APPROVE, P.PO_READ, P.PO_APPROVE,
     }),
 }
 
