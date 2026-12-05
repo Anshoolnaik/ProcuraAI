@@ -10,9 +10,9 @@ class Settings(BaseSettings):
     app_name: str = "ProcuraAI"
     environment: str = "development"
 
-    database_url: str = "postgresql+psycopg://procura:procura@localhost:5432/procura"
+    database_url: str = "postgresql+psycopg://procura:procura@localhost:5433/procura"
 
-    jwt_secret: str = "change-me-in-env"
+    jwt_secret: str = "dev-only-insecure-jwt-secret-change-me-0123456789"
     jwt_algorithm: str = "HS256"
     jwt_expires_minutes: int = 60 * 8
 
@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
 
 
+_DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-change-me-0123456789"
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    if settings.environment != "development" and settings.jwt_secret == _DEV_JWT_SECRET:
+        raise RuntimeError("JWT_SECRET must be set outside development")
+    if len(settings.jwt_secret) < 32:
+        raise RuntimeError("JWT_SECRET must be at least 32 characters")
+    return settings

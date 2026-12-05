@@ -21,7 +21,7 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://procura:procura@localhost:5432/procura_test
       LLM_PROVIDER: mock
-      JWT_SECRET: ci-only-secret
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0000
     defaults:
       run:
         working-directory: backend

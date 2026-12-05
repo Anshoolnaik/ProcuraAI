@@ -1,0 +1,31 @@
+"""Shared column mixins."""
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, func
+from sqlalchemy.orm import Mapped, declared_attr, mapped_column
+
+
+class IdMixin:
+    # UUIDs rather than sequential ints: IDs cannot be guessed or enumerated across tenants.
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+
+
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class OrgScopedMixin:
+    """Every tenant-owned table carries org_id. All reads/writes go through app.db.tenant helpers,
+    which filter on it; there is deliberately no code path that queries these tables without it."""
+
+    @declared_attr
+    def org_id(cls) -> Mapped[uuid.UUID]:
+        return mapped_column(
+            ForeignKey("organizations.id", ondelete="CASCADE"), index=True, nullable=False
+        )
