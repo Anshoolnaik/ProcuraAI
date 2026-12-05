@@ -43,6 +43,10 @@ const STATUS: Record<string, [string, Ink]> = {
   succeeded: ["Done", "green"],
   waiting: ["Waiting", "amber"],
   skipped: ["Skipped", "grey"],
+  // assistant tool calls
+  denied: ["Not permitted", "red"],
+  pending_confirmation: ["Needs your confirmation", "amber"],
+  executed: ["Created", "green"],
   // suppliers
   active: ["Active", "green"],
   inactive: ["Inactive", "grey"],

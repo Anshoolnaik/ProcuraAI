@@ -511,3 +511,52 @@ export interface RecommendationResult {
   explanation_source: "ai" | "template";
   explanation_note: string | null;
 }
+
+// --- assistant ---------------------------------------------------------------------------------
+
+export interface AssistantTool {
+  name: string;
+  label: string;
+  description: string;
+  changes_data: boolean;
+}
+
+export interface AssistantToolCall {
+  id: string;
+  tool: string;
+  arguments: Record<string, string>;
+  status: "succeeded" | "failed" | "denied" | "pending_confirmation" | "executed" | "cancelled" | "expired";
+  requires_confirmation: boolean;
+  summary: string;
+  // Shape depends on the tool; the page renders each tool's result explicitly.
+  result: Record<string, unknown>;
+  error: string | null;
+  latency_ms: number;
+  expires_at: string | null;
+  decided_at: string | null;
+  created_entity_id: string | null;
+  created_at: string;
+}
+
+export interface AssistantMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  status: "ok" | "error";
+  warnings: string[];
+  model: string | null;
+  latency_ms: number | null;
+  created_at: string;
+  tool_calls: AssistantToolCall[];
+}
+
+export interface AssistantConversation {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssistantConversationDetail extends AssistantConversation {
+  messages: AssistantMessage[];
+}

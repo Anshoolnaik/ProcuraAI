@@ -26,6 +26,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "AI",
     items: [
+      { href: "/assistant", label: "Assistant", anyOf: ["supplier:read", "kb:query"] },
       { href: "/knowledge", label: "Knowledge base", anyOf: ["kb:query"] },
       { href: "/ai-usage", label: "AI usage", anyOf: ["ai_usage:read"] },
     ],
