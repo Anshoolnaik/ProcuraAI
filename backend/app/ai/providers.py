@@ -106,8 +106,10 @@ class GeminiProvider:
     def embed(self, model, texts, dim, task, timeout_s) -> EmbeddingResult:
         t = self._types
         try:
+            # One Content per text: gemini-embedding-2 is multimodal and merges a plain list of
+            # strings into a single embedding; separate Content objects give one vector each.
             res = self._client.models.embed_content(
-                model=model, contents=texts,
+                model=model, contents=[t.Content(parts=[t.Part(text=x)]) for x in texts],
                 config=t.EmbedContentConfig(
                     output_dimensionality=dim, task_type=task,
                     http_options=t.HttpOptions(timeout=int(timeout_s * 1000)),

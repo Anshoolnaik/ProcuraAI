@@ -8,7 +8,10 @@ walkthrough always matches. Totals go through the same pricing service as the AP
 orders use the same snapshot function, so seeded records are indistinguishable from real ones.
 """
 import argparse
+import hashlib
 import random
+import uuid
+from pathlib import Path
 import sys
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -19,6 +22,7 @@ from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401
 from app.core.permissions import Role
+from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.session import Base, SessionLocal, engine
 from app.models import (
@@ -28,6 +32,11 @@ from app.models import (
 from app.models.enums import (
     EntityType, POStatus, Priority, PRStatus, QuotationSource, QuotationStatus, SupplierStatus,
 )
+from app.ai.client import AICallContext
+from app.models.document import Document
+from app.models.enums import DocumentKind
+from app.seed.documents import render_policies
+from app.services.knowledge import ingest_document
 from app.seed.catalog import (
     DEMO_PASSWORD, ORGS, PAYMENT_TERMS, PR_TITLES, SUPER_ADMIN, WARRANTIES,
 )
@@ -95,8 +104,35 @@ class Seeder:
             ctx = self.seed_org(spec)
             for i, plan in enumerate(PR_PLAN):
                 self.seed_request(ctx, i, *plan)
-        self.db.commit()
+            # Commit before indexing: AI usage rows are written in their own transaction and
+            # reference the organization, so it must already exist.
+            self.db.commit()
+            self.seed_policies(ctx)
+            self.db.commit()
         return self.counts
+
+    def seed_policies(self, ctx: OrgCtx) -> None:
+        """Load the org's policy documents into its knowledge base (chunked and embedded)."""
+        admin = ctx.users["org_admin"][0]
+        upload_root = Path(get_settings().upload_dir) / str(ctx.org.id)
+        upload_root.mkdir(parents=True, exist_ok=True)
+        ai_ctx = AICallContext(org_id=ctx.org.id, user_id=admin.id, operation="knowledge_indexing")
+        for filename, title, content in render_policies(ctx.spec):
+            data = content.encode("utf-8")
+            kind = DocumentKind.CONTRACT if "contract" in filename else DocumentKind.POLICY
+            doc = Document(
+                id=uuid.uuid4(), org_id=ctx.org.id, kind=kind, title=title, filename=filename,
+                content_type="text/markdown", size_bytes=len(data),
+                sha256=hashlib.sha256(data).hexdigest(), storage_path="", text=content,
+                uploaded_by_id=admin.id, status="processed",
+            )
+            path = upload_root / f"{doc.id}.md"
+            path.write_bytes(data)
+            doc.storage_path = str(path.relative_to(upload_root.parent))
+            self.db.add(doc)
+            self.db.flush()
+            self.bump("policy_chunks", ingest_document(self.db, doc, ai_ctx))
+            self.bump("policy_documents")
 
     def seed_org(self, spec: dict) -> OrgCtx:
         org = Organization(name=spec["name"], slug=spec["slug"], currency="INR",
@@ -372,6 +408,25 @@ class Seeder:
             ev(manager, "delivered", POStatus.ISSUED, POStatus.DELIVERED, at)
 
 
+def seed_policies_only(db: Session) -> dict[str, int]:
+    """Replace the seeded policy documents of existing demo organizations, keeping all other data."""
+    seeder = Seeder(db)
+    for spec in ORGS:
+        org = db.scalar(select(Organization).where(Organization.slug == spec["slug"]))
+        if org is None:
+            continue
+        admin = db.scalar(select(User).where(User.org_id == org.id, User.role == Role.ORG_ADMIN))
+        old = db.scalars(select(Document).where(
+            Document.org_id == org.id, Document.kind.in_([DocumentKind.POLICY, DocumentKind.CONTRACT]),
+            Document.uploaded_by_id == admin.id)).all()
+        for doc in old:
+            db.delete(doc)
+        db.commit()
+        seeder.seed_policies(OrgCtx(org=org, spec=spec, users={"org_admin": [admin]}, suppliers=[]))
+        db.commit()
+    return seeder.counts
+
+
 def reset_database() -> None:
     tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
     with engine.begin() as conn:
@@ -381,7 +436,16 @@ def reset_database() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Seed ProcuraAI demo data")
     parser.add_argument("--reset", action="store_true", help="wipe application data first")
+    parser.add_argument("--policies-only", action="store_true",
+                        help="only (re)load policy documents into existing organizations' "
+                             "knowledge bases; other data is left untouched")
     args = parser.parse_args()
+
+    if args.policies_only:
+        with SessionLocal() as db:
+            counts = seed_policies_only(db)
+        print("Indexed:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "nothing")
+        return
 
     # The check runs in its own short-lived session: an open read transaction would hold a lock
     # that makes TRUNCATE (on another connection) wait forever.

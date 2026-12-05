@@ -50,3 +50,22 @@ class EntityType(StrEnum):
     PURCHASE_ORDER = "purchase_order"
     QUOTATION = "quotation"
     WORKFLOW = "workflow"
+    EXTRACTION = "extraction"
+
+
+class DocumentKind(StrEnum):
+    QUOTATION = "quotation"
+    POLICY = "policy"
+    CONTRACT = "contract"
+    GUIDELINE = "guideline"
+    SUPPORTING = "supporting"  # attached to a purchase request (specs, drawings as text)
+
+
+KNOWLEDGE_KINDS = {DocumentKind.POLICY, DocumentKind.CONTRACT, DocumentKind.GUIDELINE}
+
+
+class ExtractionStatus(StrEnum):
+    NEEDS_REVIEW = "needs_review"
+    CONFIRMED = "confirmed"
+    REJECTED = "rejected"
+    FAILED = "failed"

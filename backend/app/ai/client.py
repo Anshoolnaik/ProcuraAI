@@ -157,7 +157,7 @@ class AIClient:
                             prompt: str, thinking: str | None = None) -> StructuredResult[T]:
         s = self.settings
         stats = CallStats(started=self.clock())
-        json_schema = schema.model_json_schema()
+        json_schema = provider_schema(schema)  # constraints are validated locally instead
         repair_note = ""
         repaired = False
         last_error: AIError | None = None
@@ -275,6 +275,26 @@ class AIClient:
                       latency_ms=latency, prompt=prompt, error=error)
         log.warning("ai_call op=%s model=%s status=failed attempts=%d error=%s latency_ms=%d",
                     ctx.operation, stats.model or "-", stats.attempts, error.error_type, latency)
+
+
+# Constraint keywords removed from the schema sent to the provider. Gemini compiles the response
+# schema into a decoding state machine and rejects schemas whose bounds make it too large
+# ("too many states for serving"). The full constraints are still enforced by our own
+# Pydantic validation of the answer, which is the check that matters.
+_PROVIDER_DROP = {
+    "maxLength", "minLength", "maximum", "minimum", "exclusiveMaximum", "exclusiveMinimum",
+    "maxItems", "minItems", "pattern", "format", "title", "default",
+}
+
+
+def provider_schema(schema: type[BaseModel]) -> dict:
+    def strip(node):
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items() if k not in _PROVIDER_DROP}
+        if isinstance(node, list):
+            return [strip(v) for v in node]
+        return node
+    return strip(schema.model_json_schema())
 
 
 def parse_structured(text: str, schema: type[T]) -> T:

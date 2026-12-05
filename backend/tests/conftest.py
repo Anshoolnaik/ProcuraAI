@@ -7,6 +7,9 @@ once per session and truncated between tests. The AI provider is forced to the m
 import os
 
 os.environ["LLM_PROVIDER"] = "mock"
+import tempfile  # noqa: E402
+
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="procura-test-uploads-")
 _base_url = os.environ.get(
     "DATABASE_URL", "postgresql+psycopg://procura:procura@localhost:5433/procura"
 )

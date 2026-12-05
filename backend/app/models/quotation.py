@@ -45,6 +45,8 @@ class Quotation(IdMixin, TimestampMixin, OrgScopedMixin, Base):
         String(20), default=QuotationStatus.RECEIVED, index=True, nullable=False
     )
     source: Mapped[str] = mapped_column(String(20), default=QuotationSource.MANUAL, nullable=False)
+    # Set when the quotation came from an AI-extracted, human-confirmed document.
+    document_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
 
     supplier: Mapped[Supplier] = relationship(lazy="joined")
     items: Mapped[list["QuotationItem"]] = relationship(
