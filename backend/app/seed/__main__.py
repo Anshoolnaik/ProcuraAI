@@ -189,14 +189,19 @@ class Seeder:
             quantity = Decimal(rng.choice([1, 2, 3, 4]))
         budget = (Decimal(base) * quantity * Decimal("1.25")).quantize(Decimal("1"))
 
+        priority = rng.choice([Priority.LOW, Priority.MEDIUM, Priority.MEDIUM, Priority.HIGH,
+                               Priority.URGENT])
+        # Only urgent requests get an "Urgent:" title, so title and priority never disagree.
+        templates = [t for t in PR_TITLES if t.startswith("Urgent") == (priority == Priority.URGENT)]
+        title = rng.choice(templates).format(item=item_name, dept=dept)
+
         ctx.pr_seq += 1
         pr = PurchaseRequest(
             org_id=ctx.org.id, number=f"PR-{created.year}-{ctx.pr_seq:04d}",
-            title=rng.choice(PR_TITLES).format(item=item_name, dept=dept),
+            title=title,
             description=f"Requirement raised by {dept} for {quantity} {unit} of {item_name}.",
             department=dept,
-            priority=rng.choice([Priority.LOW, Priority.MEDIUM, Priority.MEDIUM, Priority.HIGH,
-                                 Priority.URGENT]),
+            priority=priority,
             status=status, estimated_budget=budget, currency="INR",
             expected_delivery_date=(created + timedelta(days=rng.randint(20, 45))).date(),
             requester_id=requester.id, created_at=created, updated_at=created,

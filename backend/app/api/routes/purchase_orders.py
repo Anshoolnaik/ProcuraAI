@@ -34,6 +34,7 @@ def list_purchase_orders(
     ctx: Reader,
     status_: Annotated[POStatus | None, Query(alias="status")] = None,
     supplier_id: uuid.UUID | None = None,
+    purchase_request_id: uuid.UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict:
@@ -42,6 +43,8 @@ def list_purchase_orders(
         stmt = stmt.where(PurchaseOrder.status == status_)
     if supplier_id:
         stmt = stmt.where(PurchaseOrder.supplier_id == supplier_id)
+    if purchase_request_id:
+        stmt = stmt.where(PurchaseOrder.purchase_request_id == purchase_request_id)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     items = db.scalars(
         stmt.order_by(PurchaseOrder.created_at.desc(), PurchaseOrder.id).limit(limit).offset(offset)
