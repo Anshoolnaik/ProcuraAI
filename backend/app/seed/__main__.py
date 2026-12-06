@@ -13,6 +13,7 @@ import random
 import uuid
 from pathlib import Path
 import sys
+import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -32,6 +33,7 @@ from app.models import (
 from app.models.enums import (
     EntityType, POStatus, Priority, PRStatus, QuotationSource, QuotationStatus, SupplierStatus,
 )
+from app.ai.errors import AIRateLimited
 from app.ai.client import AICallContext
 from app.models.document import Document
 from app.models.enums import DocumentKind
@@ -131,7 +133,7 @@ class Seeder:
             doc.storage_path = str(path.relative_to(upload_root.parent))
             self.db.add(doc)
             self.db.flush()
-            self.bump("policy_chunks", ingest_document(self.db, doc, ai_ctx))
+            self.bump("policy_chunks", _ingest_patiently(self.db, doc, ai_ctx))
             self.bump("policy_documents")
 
     def seed_org(self, spec: dict) -> OrgCtx:
@@ -406,6 +408,23 @@ class Seeder:
             po.delivered_on = delivered
             at = datetime.combine(delivered, datetime.min.time(), tzinfo=UTC)
             ev(manager, "delivered", POStatus.ISSUED, POStatus.DELIVERED, at)
+
+
+def _ingest_patiently(db: Session, doc, ai_ctx, attempts: int = 6) -> int:
+    """Seeding embeds ~200 policy sections in a burst, which can hit the provider's per-minute
+    limit. Wait it out (that limit frees up within a minute) instead of failing the whole seed.
+    A daily quota (retry hours away) is reported clearly instead of waited on."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return ingest_document(db, doc, ai_ctx)
+        except AIRateLimited as e:
+            wait = e.retry_after or 30
+            if wait > 120 or attempt == attempts:
+                sys.exit(f"Embedding quota exhausted (provider asks to retry in {wait:.0f}s). "
+                         "Try again later, or run with LLM_PROVIDER=mock for offline embeddings.")
+            print(f"  rate limited while indexing '{doc.title}'; waiting {wait:.0f}s", flush=True)
+            time.sleep(wait + 1)
+    return 0
 
 
 def seed_policies_only(db: Session) -> dict[str, int]:
