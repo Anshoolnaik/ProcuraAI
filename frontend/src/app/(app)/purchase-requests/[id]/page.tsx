@@ -11,7 +11,7 @@ import { QuotationForm } from "@/components/quotation-form";
 import { SessionGate, useSession } from "@/components/session";
 import { PriorityLabel, Stamp } from "@/components/stamp";
 import { Timeline } from "@/components/timeline";
-import { Button, Empty, ErrorNote, Loading, PageHeader, Sheet, Table, Td, Th } from "@/components/ui";
+import { Button, ButtonLink, Empty, ErrorNote, Loading, PageHeader, Sheet, Table, Td, Th } from "@/components/ui";
 import { api, fetcher, qs } from "@/lib/api";
 import { date, money, qty } from "@/lib/format";
 import type { Page, PurchaseOrder, PurchaseRequestDetail, Quotation } from "@/lib/types";
@@ -44,7 +44,7 @@ export default function PurchaseRequestPage() {
 function RequestDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { can } = useSession();
+  const { can, me } = useSession();
   const { data: pr, error, mutate } = useSWR<PurchaseRequestDetail>(`/purchase-requests/${id}`, fetcher);
   const quotes = useSWR<Page<Quotation>>(
     can("quotation:read") ? `/quotations${qs({ purchase_request_id: id, limit: 50 })}` : null, fetcher);
@@ -76,11 +76,16 @@ function RequestDetail() {
           <span>Raised by {pr.requester.full_name}</span>
           <PriorityLabel priority={pr.priority} />
         </>}
-        actions={pr.allowed_actions.map((a) => (
-          <Button key={a} variant={ACTIONS[a]?.variant ?? "secondary"} onClick={() => setAction(a)}>
-            {ACTIONS[a]?.label ?? a}
-          </Button>
-        ))}
+        actions={<>
+          {pr.status === "draft" && pr.requester.id === me.id && (
+            <ButtonLink href={`/purchase-requests/${pr.id}/edit`}>Edit</ButtonLink>
+          )}
+          {pr.allowed_actions.map((a) => (
+            <Button key={a} variant={ACTIONS[a]?.variant ?? "secondary"} onClick={() => setAction(a)}>
+              {ACTIONS[a]?.label ?? a}
+            </Button>
+          ))}
+        </>}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

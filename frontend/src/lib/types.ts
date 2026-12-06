@@ -9,6 +9,7 @@ export interface Organization {
   name: string;
   slug: string;
   currency: string;
+  is_active?: boolean;
 }
 
 export interface Me {
@@ -559,4 +560,28 @@ export interface AssistantConversation {
 
 export interface AssistantConversationDetail extends AssistantConversation {
   messages: AssistantMessage[];
+}
+
+// --- administration ----------------------------------------------------------------------------
+
+export interface UserAccount {
+  id: string;
+  email: string;
+  full_name: string;
+  role: Role;
+  department: string | null;
+  is_active: boolean;
+  org_id: string | null;
+}
+
+export interface OrganizationMetrics {
+  org_id: string;
+  users: number;
+  active_users: number;
+  purchase_requests: number;
+  purchase_orders: number;
+  ai_requests: number;
+  ai_failed: number;
+  ai_tokens: number;
+  ai_cost_usd: string;
 }

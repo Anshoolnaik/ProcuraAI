@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import useSWR from "swr";
 import { SessionGate, useSession } from "@/components/session";
 import { PriorityLabel, Stamp } from "@/components/stamp";
@@ -53,7 +55,17 @@ function useWaitingOnYou(me: Me, can: (p: string) => boolean) {
 }
 
 export default function DashboardPage() {
-  return <SessionGate><DashboardBody /></SessionGate>;
+  return <SessionGate><DashboardOrPlatform /></SessionGate>;
+}
+
+/** The Super Admin works across organizations and has no tenant dashboard: send them to the
+ *  platform view instead. */
+function DashboardOrPlatform() {
+  const { me } = useSession();
+  const router = useRouter();
+  const platform = me.role === "super_admin";
+  useEffect(() => { if (platform) router.replace("/organizations"); }, [platform, router]);
+  return platform ? <Loading label="Opening organizations" /> : <DashboardBody />;
 }
 
 function DashboardBody() {
