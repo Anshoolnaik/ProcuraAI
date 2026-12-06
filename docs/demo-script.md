@@ -30,7 +30,7 @@ them in your own words.
 
 ## 2. A purchase request (1 min), window C, employee
 
-1. **Purchase requests → New request.** Fill in a title, one item and a budget. **Save draft.**
+1. **Purchase requests → New purchase request.** Fill in a title, one item and a budget. **Save draft.**
 2. **Edit**, change something, **Submit for review.**
 
 > "An employee raises a request. While it's a draft they can edit it; once submitted it's locked
@@ -66,7 +66,7 @@ them in your own words.
 > document or the AI, so the real total is 7 lakh 9 thousand 140. It also wants 100% advance
 > payment and gives only a 6-month warranty."
 
-3. **Confirm** all three, then **Continue analysis.**
+3. **Confirm quotation** on all three, then **Continue analysis.**
 
 ## 5. The recommendation (1.5 min), window A
 
@@ -106,7 +106,7 @@ them in your own words.
 
 ## 8. Order to delivery (30 s)
 
-1. Window B: open the purchase order → **Approve** → **Issued.**
+1. Window B: open the purchase order → **Approve and issue** → **Issued.**
 
 > "A different person approves the order than the one who prepared it, which keeps duties
 > separate."
