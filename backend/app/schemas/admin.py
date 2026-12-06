@@ -27,3 +27,9 @@ class UserUpdate(BaseModel):
     role: Role | None = None
     department: str | None = Field(default=None, max_length=100)
     is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=8, max_length=200)  # admin reset
+
+
+class OrganizationUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    is_active: bool | None = None

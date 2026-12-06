@@ -137,3 +137,37 @@ def test_super_admin_has_no_tenant_context(make_user):
     with pytest.raises(HTTPException) as exc:
         tenant(Permission.USER_MANAGE)(sa)
     assert exc.value.status_code == 403
+
+
+def test_admin_password_reset(client, make_org, make_user, auth):
+    org = make_org()
+    headers = auth(make_user(Role.ORG_ADMIN, org))
+    employee = make_user(Role.EMPLOYEE, org)
+    res = client.patch(f"/users/{employee.id}", headers=headers, json={"password": "short"})
+    assert res.status_code == 422
+    res = client.patch(f"/users/{employee.id}", headers=headers, json={"password": "BrandNew#2026"})
+    assert res.status_code == 200 and "password" not in res.json()
+    ok = client.post("/auth/login", json={"email": employee.email, "password": "BrandNew#2026"})
+    assert ok.status_code == 200
+
+
+def test_platform_metrics_and_org_deactivation(client, make_org, make_user, auth):
+    acme, globex = make_org("acme"), make_org("globex")
+    root = auth(make_user(Role.SUPER_ADMIN, None))
+    employee = make_user(Role.EMPLOYEE, acme)
+    employee_headers = auth(employee)
+    make_user(Role.ORG_ADMIN, globex)
+
+    metrics = {m["org_id"]: m for m in client.get("/organizations/metrics", headers=root).json()}
+    assert metrics[str(acme.id)]["users"] == 1 and metrics[str(globex.id)]["users"] == 1
+    assert set(metrics[str(acme.id)]) == {"org_id", "users", "active_users", "purchase_requests",
+                                          "purchase_orders", "ai_requests", "ai_failed",
+                                          "ai_tokens", "ai_cost_usd"}  # counts only, no content
+    org_admin = auth(make_user(Role.ORG_ADMIN, acme, email="admin2@acme.example.com"))
+    assert client.get("/organizations/metrics", headers=org_admin).status_code == 403
+    assert client.patch(f"/organizations/{acme.id}", headers=org_admin,
+                        json={"is_active": False}).status_code == 403
+
+    res = client.patch(f"/organizations/{acme.id}", headers=root, json={"is_active": False})
+    assert res.status_code == 200 and res.json()["is_active"] is False
+    assert client.get("/auth/me", headers=employee_headers).status_code == 401

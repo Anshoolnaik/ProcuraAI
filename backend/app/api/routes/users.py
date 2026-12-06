@@ -84,6 +84,9 @@ def update_user(user_id: uuid.UUID, body: UserUpdate, db: DB, actor: UserManager
     if target.id == actor.id and ("role" in changes or changes.get("is_active") is False):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cannot change your own role or status")
 
+    password = changes.pop("password", None)
+    if password:
+        target.password_hash = hash_password(password)
     for field, value in changes.items():
         setattr(target, field, value)
     db.commit()
