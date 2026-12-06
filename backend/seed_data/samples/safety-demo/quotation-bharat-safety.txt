@@ -1,0 +1,27 @@
+BHARAT TOOLCRAFT SUPPLIES
+Plot 47, Industrial Area Phase 2, Pune | sales@bharat.example.com | GSTIN 27BTCSP4821K1Z3
+
+QUOTATION
+
+Quotation No : BTS-Q-26-1230
+Date         : 4 December 2026
+Valid until  : 15 January 2027
+To           : Vantora Precision Works, Procurement
+Reference    : Safety gloves and helmets for Line 2
+
+ITEMS
+1. Cut-resistant safety gloves, EN 388 level 5   Qty 500 pair   Rate INR 175.00   GST 18%   Amount INR 87,500.00
+2. Industrial safety helmet, IS 2925             Qty 200 unit   Rate INR 640.00   GST 18%   Amount INR 1,28,000.00
+
+Subtotal              INR 2,15,500.00
+GST 18%               INR 38,790.00
+Freight and packing   INR 2,000.00
+GRAND TOTAL           INR 2,56,290.00
+
+TERMS
+Delivery     : 10 days from purchase order
+Payment      : Net 45 days from invoice
+Warranty     : 12 months
+Availability : Gloves in stock; helmets in stock
+
+Suresh Patil, Sales Manager
