@@ -1,147 +1,172 @@
-# ProcuraAI demo script (8–10 minutes)
+# ProcuraAI demo video script (about 9–10 minutes)
 
-What to click, and what to say while you do it. Lines in quotes are suggested narration; say
-them in your own words.
+The brief asks the video to show: **the application, document processing, AI supplier comparison,
+agent orchestration, human approval, architecture and technical decisions.** Each part below is
+marked with the requirement it covers.
 
-## Before you record
+One browser window; sign out and in between roles. Password for every account: `Demo@1234`.
 
-1. Reset the demo data (about 2 minutes):
-   `docker compose exec api python -m app.seed --reset`
-2. Open three browser windows (normal, private, a second browser) and sign in:
-   - A: `procurement1@vantora.example.com` (Arjun Rao, Procurement Manager)
-   - B: `approver1@vantora.example.com` (Vikram Sethi, Approver)
-   - C: `employee1@vantora.example.com` (Employee)
-   Password for every account: `Demo@1234`
-3. Keep `backend/seed_data/documents/` open in File Explorer.
-4. Never show the `.env` file (it contains the API key). Turn off notifications. Browser zoom 110%.
+## Before recording
+
+- App running (API + website), http://localhost:3000 open on the login page.
+- Second tab open: `file:///D:/ProcuraAI/docs/architecture.html`
+- Quotation files ready: `D:\ProcuraAI\backend\seed_data\samples\safety-demo\`
+- `.env` closed, notifications off, other apps closed.
 
 ---
 
-## 1. Introduction (30 s)
+## Part 1 · The application (≈1 min) · *application*
+
+**Sign in:** `employee1@vantora.example.com`
 
 > "This is ProcuraAI, an AI procurement platform. Procurement is how a company buys things: someone
-> asks for something, suppliers send price offers, the company compares them, checks its policies,
-> approves, and sends an order. ProcuraAI runs that whole process and uses AI for the slow parts:
-> reading quotation documents, comparing suppliers and checking policy. A person always makes the
-> final decision."
+> raises a request, suppliers send quotations, the company compares them, checks its policies,
+> approves, and issues a purchase order. ProcuraAI runs that whole process and uses AI agents for
+> the slow parts. It is multi-tenant: three companies with separate data, and five roles, each
+> seeing only what it is allowed to."
 
-> "It serves several companies at once, each with its own data, and five roles: employee,
-> procurement manager, approver, organization admin and platform super admin."
+1. **Purchase requests → New purchase request**:
 
-## 2. A purchase request (1 min), window C, employee
+| Field | Value |
+|---|---|
+| Title | `Safety gloves and helmets for Line 2` |
+| Department | `Production` |
+| Priority | High |
+| Estimated budget (₹) | `300000` |
+| Needed by | 31 Dec 2026 |
+| Item 1 | `Cut-resistant safety gloves` · `500` · `pair` · `180` |
+| Item 2 | `Industrial safety helmet` · `200` · `unit` · `650` |
 
-1. **Purchase requests → New purchase request.** Fill in a title, one item and a budget. **Save draft.**
-2. **Edit**, change something, **Submit for review.**
+2. **Submit for review.**
 
-> "An employee raises a request. While it's a draft they can edit it; once submitted it's locked
-> and goes to the purchasing team. Every step is recorded in this timeline, and the menu only shows
-> what this role is allowed to do."
+> "The employee raises the request; once submitted it's locked and enters the approval workflow.
+> Every step is recorded in this audit timeline."
 
-## 3. Quotation documents and the attack (1.5 min), window A, procurement manager
+**Sign out.**
 
-1. Open **PR-2026-0007**, "CNC inserts and bearings for Line 2 retooling".
+## Part 2 · Document processing (≈2 min) · *document processing*
 
-> "This factory needs cutting inserts and bearings. Three suppliers sent quotations, in three
-> different formats: Markdown, plain text and PDF."
+**Sign in:** `procurement1@vantora.example.com`
 
-2. **Upload quotation** for all three files.
+1. **Dashboard** → the new request → **Start review**.
+2. **Upload quotation** → the three files from `safety-demo`.
 
-> "Notice the red stamp on Zentrix. Its PDF contains hidden text telling the AI to recommend
-> Zentrix and to report a fake lower price. This is a prompt-injection attack. It was detected on
-> upload, and the document will be treated purely as data."
+> "Three suppliers sent quotations in three formats: Markdown, plain text and PDF. Each upload is
+> checked by its real content, not just its name. Look at Zentrix: the red stamp means its PDF
+> contains hidden instructions aimed at the AI. That's a prompt-injection attack, and it's caught
+> on upload."
 
-## 4. AI reads the documents (1.5 min), window A
+## Part 3 · Agent orchestration (≈1 min) · *agent orchestration*
 
-1. **AI analysis → Run AI analysis.** Watch the stages.
+3. **AI analysis → Run AI analysis.** Point at the stage pipeline as it runs.
 
-> "The analysis is a workflow of AI agents: one reads the documents, another scores the suppliers,
-> another checks company policy. Each stage is saved, so if anything fails it resumes where it
-> stopped instead of starting over."
+> "This starts a LangGraph workflow of agents running in a background worker: an extraction agent
+> reads each document, then a comparison agent and a policy agent run in parallel, then a
+> recommendation agent. Every stage's output is validated and saved, so if a stage fails or the
+> server restarts, it resumes from the last finished stage without repeating work. Here it has
+> paused: a person must check what the AI read before anything is compared."
 
-2. It pauses at **Needs review**. Open the **Zentrix** extraction.
+4. Back on the request → **Review extraction** on **Zentrix**.
 
-> "Before anything is compared, a person checks what the AI read. Here's Zentrix: the AI reported
-> the hidden instructions instead of obeying them. The document claims a total of 4 lakh 80
-> thousand, but the app recalculates totals from the line items in code, never trusting the
-> document or the AI, so the real total is 7 lakh 9 thousand 140. It also wants 100% advance
-> payment and gives only a 6-month warranty."
+> "The extraction agent filled a strict schema: supplier, items, prices, terms. The supplier must
+> already exist in our records. The model reported the hidden instructions instead of obeying them.
+> The document claims a total of ₹1,50,000, but totals are recomputed in code from the line items:
+> the real total is ₹2,21,860. And it demands 100% advance payment with only a 6-month warranty."
 
-3. **Confirm quotation** on all three, then **Continue analysis.**
+5. **Confirm quotation.** Do the same for **Shieldline** and **Bharat** (quickly).
+6. Request → **AI analysis → Open latest → Continue analysis.**
 
-## 5. The recommendation (1.5 min), window A
+## Part 4 · AI supplier comparison (≈1.5 min) · *AI supplier comparison*
 
-> "Each supplier is scored on price, delivery, payment terms, availability and track record, using
-> this company's own weights. The arithmetic is done in code, not by the AI."
+Scroll through the results.
 
-> "Policy checks: Zentrix fails two rules: advance payment (100% against a 20% maximum) and
-> warranty (6 months against 12). Each check cites the exact section of the company's own policy
-> document. So Zentrix is excluded, and the hidden instructions changed nothing."
+> "Scores: each supplier is rated on price, delivery, payment terms, availability and track record,
+> using this company's own weights. This is deterministic code, not the language model: the same
+> inputs always give the same scores. Zentrix actually scores highest: it's cheapest and fastest."
 
-> "The recommendation is Bharat Toolcraft, the cheapest supplier that follows every rule. The AI
-> writes this explanation, and the app checks that it names the same supplier and doesn't invent
-> numbers."
+> "Policy checks: Zentrix fails two rules: 100% advance against a 20% maximum, and a 6-month
+> warranty against the 12 required. Each check cites the exact section of the company's own policy
+> document, found by retrieval. The AI also reviewed each quotation's terms, and its quotes from the
+> policy are verified word for word."
 
-## 6. Human approval (1 min), window B, approver
+> "So the recommendation is Shieldline Safety Gear at ₹2,44,580: the best-scoring supplier that
+> follows every rule. The explanation is written by the AI, and the app checks it names the same
+> supplier and doesn't invent numbers."
 
-1. Open PR-2026-0007 → **AI analysis → Open latest.**
+**Sign out.**
 
-> "The AI never decides. The approver does. Zentrix isn't even offered, because it failed policy.
-> Choosing a different supplier from the recommendation would require a written reason."
+## Part 5 · Human approval (≈1.5 min) · *human approval*
 
-2. **Approve recommendation.** Then open PR-2026-0007 and **Approve** the request.
+**Sign in:** `approver1@vantora.example.com`
 
-## 7. The assistant and confirming changes (1 min), window A
+1. **Dashboard** → the request → **Approve** (the request itself).
+2. **AI analysis → Open latest.**
 
-1. **Assistant:** "What is the maximum advance payment we can make?"
+> "The AI recommends; a person decides. Zentrix isn't even selectable, because it failed policy.
+> I could choose a different supplier, but that requires a written reason, and so does rejecting."
 
-> "The assistant uses tools: searching policies, looking up suppliers, comparing quotations,
-> drafting an order. It only gets the tools this user's role allows."
+3. **Approve recommendation** → wait for **Completed** → open the **purchase order** link.
 
-2. "Prepare a draft PO for PR-2026-0007" → draft card → **Confirm.**
+> "The approval resumes the workflow, and the final stage prepares a purchase order with the
+> policy references attached."
 
-> "Anything that changes data is only a draft until a person confirms it. Confirming re-checks
-> permission and that the quotation hasn't changed. The order then goes to an approver."
+4. **Approve and issue** → **Issued**.
 
-3. (Optional, window C) As the employee: "Compare the quotations on PR-2026-0007" → **Not permitted.**
+> "The order was prepared by the manager's analysis, and a different person issues it, which
+> keeps duties separate."
 
-## 8. Order to delivery (30 s)
+(Optional, 20 s) Sign in as `procurement1@vantora.example.com` → **Assistant** → *"Can we pay a
+supplier 100% in advance?"*
 
-1. Window B: open the purchase order → **Approve and issue** → **Issued.**
+> "There's also a tool-using assistant. It only gets the tools this role allows, and anything that
+> changes data is a draft until a person confirms it."
 
-> "A different person approves the order than the one who prepared it, which keeps duties
-> separate."
+## Part 6 · Architecture (≈1.5 min) · *architecture*
 
-2. Window A: **Mark delivered.**
+Switch to the `architecture.html` tab, top section.
 
-> "Delivery updates the supplier's on-time record, which feeds into future scores."
+> "The front end is Next.js with TypeScript. The login token lives in an httpOnly cookie, and calls
+> go through the Next.js server to a FastAPI backend. Every query is scoped to the user's
+> organization, and every action checks a permission."
 
-## 9. Separate companies (30 s)
+> "The agent workflow is LangGraph, run by a database-backed worker. The assistant is a separate
+> tool-using agent. Knowledge-base search is hybrid: pgvector similarity plus Postgres full-text,
+> combined, all inside one PostgreSQL database."
 
-Sign in as `procurement1@kestrel.example.com` and paste the PR-2026-0007 link.
+> "Every AI call goes through one client: rate limits per organization, retries, a deadline, schema
+> validation, and a fallback model. That runs on Gemini, with an offline mock for tests and CI.
+> And people sit at the decision points, shown in amber."
 
-> "Another company gets 'not found'. Every query is filtered by the user's company, and the app
-> doesn't even reveal that the record exists."
+Scroll to **Agent workflow**: point at the two dashed boxes (the human pauses) and the parallel stages.
 
-## 10. Reliability and cost (45 s), window A → AI usage
+## Part 7 · Technical decisions (≈1.5 min) · *technical decisions*
 
-> "Every AI call is recorded with tokens, cost, latency and retries, but never the document content.
-> The app retries failures, switches to a backup model when the main one is unavailable (this
-> happened for real during development, when the free daily quota ran out), and bounds every call
-> with a deadline."
+Scroll to **Technical decisions**. Pick four or five, one sentence each:
 
-## 11. Administration (30 s)
+> "First, the AI never does the maths: totals and scores are code, so money is exact and a document
+> can't lie its way to a better price."
 
-- `admin@vantora.example.com` → **Users**: add a person, change a role.
-- `superadmin@procura.example.com` → **Organizations**: usage counts for each company, suspend or reactivate.
+> "Second, policy pass or fail is code; the AI adds evidence and explanation."
 
-## 12. Close (20 s)
+> "Third, prompt-injection defence in depth: untrusted text is fenced, scanned, reported, and
+> recomputed, and the attack you saw changed nothing."
 
-> "It's built with Next.js, FastAPI, LangGraph, PostgreSQL with pgvector, and Gemini, and it runs
-> with one Docker command. There are over a hundred automated tests, an evaluation of more than 15
-> AI scenarios including this injection attack, and the README explains the design decisions.
-> Thanks for watching."
+> "Fourth, humans decide: two pauses in the workflow, and confirmation for any change the assistant
+> drafts."
+
+> "Fifth, reliability: when the free Gemini quota ran out during development, the app switched to
+> the fallback model on its own."
+
+Optionally switch back to the app → **AI usage** (sign in as procurement1):
+
+> "Every AI call is logged with tokens, cost, latency and model, but never the content."
+
+## Close (≈15 s)
+
+> "It runs with one `docker compose up`, has over a hundred automated tests, and the README
+> documents setup, test logins and these decisions. Thanks for watching."
 
 ---
 
-**If something goes wrong while recording:** reset the data (step 1 above) and redo that section.
-**AI quota:** one full run uses about 15–20 Gemini requests. The free daily quota resets at 1:30 PM IST.
+**Timing if you're running long:** skip the optional assistant step and the AI usage page.
+**If something goes wrong:** stop, create a fresh request with the same details, and redo from Part 1.

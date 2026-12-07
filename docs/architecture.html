@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProcuraAI · Architecture and decisions</title>
+<style>
+  :root { --paper:#f4f6f5; --sheet:#fff; --ink:#17232b; --graphite:#55626b; --faint:#8a959c; --rule:#d5dbd8;
+          --ballpoint:#2342c4; --wash:#e9edfb; --green:#1d7a4b; --amber:#a8650c; --red:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .page { max-width:1280px; margin:0 auto; padding:28px 32px 40px; }
+  h1 { font-size:30px; margin:0; letter-spacing:-.01em; }
+  .sub { color:var(--graphite); margin:4px 0 22px; }
+  .tabs { display:flex; gap:8px; margin-bottom:20px; }
+  .tabs a { padding:7px 14px; border:1px solid var(--rule); border-radius:999px; color:var(--ink); text-decoration:none; background:var(--sheet); font-weight:600; font-size:14px; }
+  .tabs a:hover { border-color:var(--ink); }
+  section { scroll-margin-top:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--graphite); margin:30px 0 12px; }
+
+  /* architecture */
+  .arch { display:grid; grid-template-columns: 1fr 1.35fr 1fr; gap:18px; align-items:start; }
+  .col { display:flex; flex-direction:column; gap:12px; }
+  .box { background:var(--sheet); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; }
+  .box h3 { margin:0 0 4px; font-size:15px; }
+  .box p, .box li { margin:0; font-size:13px; color:var(--graphite); }
+  .box ul { margin:4px 0 0; padding-left:17px; }
+  .tag { display:inline-block; font:600 11px/1 ui-monospace, Consolas, monospace; color:var(--ballpoint); background:var(--wash); padding:3px 6px; border-radius:4px; margin-bottom:6px; }
+  .arrow { text-align:center; color:var(--faint); font-size:12px; }
+  .ai { border-color:var(--ballpoint); }
+  .human { border:2px dashed var(--amber); }
+
+  /* pipeline */
+  .flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; }
+  .stage { background:var(--sheet); border:1px solid var(--rule); border-radius:8px; padding:9px 11px; font-size:13px; min-width:118px; }
+  .stage b { display:block; font-size:13.5px; }
+  .stage small { color:var(--graphite); }
+  .stage.pause { border:2px dashed var(--amber); }
+  .stage.par { border-color:var(--ballpoint); }
+  .sep { align-self:center; color:var(--faint); }
+  .legend { font-size:12px; color:var(--graphite); margin-top:8px; }
+  .legend span { margin-right:16px; }
+
+  /* decisions */
+  .decisions { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  .d { background:var(--sheet); border:1px solid var(--rule); border-radius:10px; padding:13px 15px; }
+  .d h3 { margin:0 0 5px; font-size:15px; }
+  .d p { margin:0; font-size:13px; color:var(--graphite); }
+  .d .why { margin-top:6px; color:var(--ink); font-size:12.5px; }
+  @media (max-width:1000px) { .arch, .decisions { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ProcuraAI</h1>
+  <p class="sub">Multi-tenant AI procurement platform: architecture, agent workflow and the decisions behind them.</p>
+  <nav class="tabs"><a href="#architecture">Architecture</a><a href="#workflow">Agent workflow</a><a href="#decisions">Technical decisions</a></nav>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <div class="arch">
+      <div class="col">
+        <div class="box"><span class="tag">Browser</span><h3>Next.js 16 · React 19 · TypeScript</h3>
+          <p>Screens for each role. The menu and actions follow the user's permissions.</p></div>
+        <div class="arrow">↓ same-origin requests</div>
+        <div class="box"><span class="tag">Next.js server</span><h3>Auth proxy</h3>
+          <p>Keeps the login token in an httpOnly cookie (scripts can't read it) and forwards calls to the API.</p></div>
+        <div class="arrow">↓ REST + JWT</div>
+        <div class="box"><span class="tag">Storage</span><h3>PostgreSQL 16 + pgvector</h3>
+          <ul><li>Every row carries its organization id</li><li>Vector index (HNSW) + full-text index for hybrid search</li><li>Workflow runs and every stage's output</li><li>AI usage log: metadata only, no content</li></ul></div>
+      </div>
+
+      <div class="col">
+        <div class="box"><span class="tag">FastAPI · Python</span><h3>API and business rules</h3>
+          <ul><li>Permission checks per action (5 roles, separation of duties)</li><li>Tenant scoping on every query: other organizations' records are "not found"</li><li>Request → quotation → purchase order rules, with an audit trail</li><li>Money in exact decimals; totals always recomputed</li></ul></div>
+        <div class="box ai"><span class="tag">LangGraph</span><h3>Agent workflow (background worker)</h3>
+          <ul><li><b>Extraction agent</b>: reads quotation PDF / TXT / MD into a validated schema</li><li><b>Comparison agent</b>: deterministic weighted scoring</li><li><b>Policy agent</b>: rule checks with cited policy + AI terms review</li><li><b>Recommendation agent</b>: explanation, checked against the facts</li><li>Pauses for human review and approval; resumes after a crash</li></ul></div>
+        <div class="box ai"><span class="tag">Tool-using agent</span><h3>Procurement assistant</h3>
+          <ul><li>Tools: supplier info, policy search, compare quotations, draft PO</li><li>Only the tools the user's role allows; checked again on every call</li><li>Changes are drafts until a person confirms</li></ul></div>
+        <div class="box"><span class="tag">RAG</span><h3>Policy knowledge base</h3>
+          <p>Section-aware chunks, vector + keyword search fused (RRF), filtered to the user's organization. Citations verified word for word.</p></div>
+      </div>
+
+      <div class="col">
+        <div class="box ai"><span class="tag">AI client</span><h3>One gateway for every AI call</h3>
+          <ul><li>Per-organization rate limit</li><li>Timeouts, retries with capped backoff, total deadline</li><li>Fallback model when the main one is down or out of quota</li><li>JSON schema validation + one repair attempt</li><li>Logs tokens, cost, latency, model; never prompts or documents</li></ul></div>
+        <div class="arrow">↓</div>
+        <div class="box"><span class="tag">Google Gemini</span><h3>gemini-3.5-flash → flash-lite</h3>
+          <p>Structured JSON output. gemini-embedding-2 (768-d) for search. A deterministic offline mock runs tests and CI.</p></div>
+        <div class="box human"><span class="tag">Humans in the loop</span><h3>People decide</h3>
+          <ul><li>Check what the AI read from each document</li><li>Approve, override (with a reason) or reject the recommendation</li><li>Confirm any change the assistant drafts</li><li>A different person issues the purchase order</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <h2>Agent workflow: one AI analysis of a purchase request</h2>
+    <div class="flow">
+      <div class="stage"><b>1 · Validate</b><small>request and its quotations</small></div><span class="sep">→</span>
+      <div class="stage"><b>2 · Extract</b><small>AI reads each document</small></div><span class="sep">→</span>
+      <div class="stage pause"><b>Human review</b><small>confirm or correct extractions</small></div><span class="sep">→</span>
+      <div class="stage par"><b>3a · Compare</b><small>weighted scores in code</small></div><span class="sep">‖</span>
+      <div class="stage par"><b>3b · Policy</b><small>rules + citations + AI terms review</small></div><span class="sep">→</span>
+      <div class="stage"><b>4 · Recommend</b><small>best compliant quotation, AI explains</small></div><span class="sep">→</span>
+      <div class="stage pause"><b>Human approval</b><small>approve, override with reason, reject</small></div><span class="sep">→</span>
+      <div class="stage"><b>5 · Finalize</b><small>draft purchase order with policy references</small></div>
+    </div>
+    <p class="legend"><span>‖ runs in parallel</span><span>Dashed = waits for a person</span><span>Every stage's output is validated and saved: a retry or restart resumes after the last finished stage.</span></p>
+  </section>
+
+  <section id="decisions">
+    <h2>Technical decisions</h2>
+    <div class="decisions">
+      <div class="d"><h3>The AI never does the maths</h3><p>Totals are recomputed from line items with exact decimals; supplier scores are plain code from the organization's weights.</p><p class="why">Why: an LLM can miscalculate or be told a fake number. Money must be exact and auditable.</p></div>
+      <div class="d"><h3>Policy pass/fail is code; AI adds evidence</h3><p>Rules (advance %, warranty, quotes needed, approval limits) are evaluated in code. RAG attaches the policy section; the AI reviews free-text terms and its quotes are verified.</p><p class="why">Why: compliance must be deterministic; the AI helps explain and spot what rules miss.</p></div>
+      <div class="d"><h3>Prompt injection: defence in depth</h3><p>Documents are fenced as untrusted data with a random tag, scanned for attack patterns on upload, the model reports embedded instructions in a schema field, totals are recomputed, and only existing suppliers can be matched.</p><p class="why">Why: no single defence is enough against a malicious quotation.</p></div>
+      <div class="d"><h3>Humans decide, AI proposes</h3><p>The workflow pauses twice for people. The assistant's data-changing tool only drafts; confirmation re-checks permission, expiry and that the quotation hasn't changed.</p><p class="why">Why: purchasing commits money; accountability stays with a person.</p></div>
+      <div class="d"><h3>Durable workflow</h3><p>LangGraph defines the stages; each stage's validated output is stored. A database-backed worker claims runs safely (SKIP LOCKED) and re-queues runs interrupted by a crash.</p><p class="why">Why: long AI runs fail midway; retries must not repeat paid work.</p></div>
+      <div class="d"><h3>Reliability built into one AI client</h3><p>Rate limit per organization, retries with capped backoff, a fallback model, a total deadline and schema validation, all in one place.</p><p class="why">Why: proven during development, when the free daily quota ran out mid-run and the app switched to the fallback.</p></div>
+      <div class="d"><h3>Multi-tenancy in every query</h3><p>Organization id on every table; queries go through scoped helpers. Other organizations' records return 404, not 403. Permissions, not role names, guard each action.</p><p class="why">Why: one missed filter leaks a competitor's prices.</p></div>
+      <div class="d"><h3>One database for data and vectors</h3><p>pgvector plus Postgres full-text search, fused with Reciprocal Rank Fusion, instead of a separate vector database.</p><p class="why">Why: fewer moving parts; tenant filters and transactions apply to search too.</p></div>
+      <div class="d"><h3>Observable, but private</h3><p>Every AI call logs tokens, cost, latency, retries and model, never the prompt or document. A deterministic mock provider makes tests and CI run offline.</p><p class="why">Why: cost and reliability must be visible without storing sensitive content.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
