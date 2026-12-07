@@ -155,7 +155,7 @@ def mock_policy_answer(req: GenerationRequest) -> dict:
             score = len(q_words & words)
             if score > best[0] and len(sentence) > 20:
                 best = (score, sid, sentence.strip(" -*|"))
-    if best[1] is None:
+    if best[1] is None or best[0] < 2:  # a single shared word is not evidence of an answer
         return {"answer": "The provided policy excerpts do not answer this question.",
                 "citations": [], "insufficient_context": True, "confidence": "low"}
     return {"answer": best[2], "citations": [{"source_id": best[1], "quote": best[2]}],

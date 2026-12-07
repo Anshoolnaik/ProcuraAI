@@ -170,7 +170,10 @@ def search_policies(db: Session, ctx: TenantContext, args: dict) -> ToolOutcome:
                  "document_title": h.chunk.document.title, "section": h.chunk.section,
                  "excerpt": h.chunk.content[:900]} for i, h in enumerate(hits, start=1)]
     titles = "; ".join(f"{x['document_title']} › {x['section'] or 'introduction'}" for x in sections)
-    return ToolOutcome(summary=f"Found {len(sections)} relevant policy sections: {titles}.",
+    top = " ".join(sections[0]["excerpt"].split())
+    top = top if len(top) <= 280 else top[:280].rsplit(" ", 1)[0] + "…"
+    return ToolOutcome(summary=f"Found {len(sections)} relevant policy sections: {titles}. "
+                               f"Most relevant: “{top}”",
                        data={"query": query, "sections": sections})
 
 
