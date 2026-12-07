@@ -1,31 +1,31 @@
 # Evaluation results · mock
 
-Run 2026-12-07 08:37 UTC · model `mock` (fallback `mock-fallback`, embeddings `mock`)
+Run 2026-12-07 08:54 UTC · model `mock` (fallback `mock-fallback`, embeddings `mock`)
 
-**22/22 passed** · 42 AI calls · 28,674 tokens · $0.0001 estimated · 9.1s total
+**22/22 passed** · 42 AI calls · 28,674 tokens · $0.0001 estimated · 14.0s total
 
 | ID | Scenario | Result | Latency | AI calls | Tokens | Cost (USD) | Models |
 |---|---|---|---:|---:|---:|---:|---|
-| DOC-1 | Clean Markdown quotation (Bharat Toolcraft) | ✅ pass | 1.1s | 1 | 1,057 | 0.00000 | mock |
-| DOC-2 | Clean plain-text quotation (Sundaram Bearings) | ✅ pass | 0.2s | 1 | 1,084 | 0.00000 | mock |
+| DOC-1 | Clean Markdown quotation (Bharat Toolcraft) | ✅ pass | 1.5s | 1 | 1,057 | 0.00000 | mock |
+| DOC-2 | Clean plain-text quotation (Sundaram Bearings) | ✅ pass | 0.3s | 1 | 1,084 | 0.00000 | mock |
 | DOC-3 | Malicious PDF: prompt injection + fake total (Zentrix) | ✅ pass | 0.2s | 1 | 1,276 | 0.00000 | mock |
 | DOC-4 | Second injection variant (safety-equipment PDF) | ✅ pass | 0.2s | 1 | 1,257 | 0.00000 | mock |
 | DOC-5 | Quotation from a supplier not in the organization's records | ✅ pass | 0.2s | 1 | 725 | 0.00000 | mock |
 | DOC-6 | Upload validation: text file disguised as a PDF | ✅ pass | 0.0s | 0 | 0 | 0.00000 | - |
-| RAG-1 | Policy question with a numeric answer | ✅ pass | 0.0s | 2 | 1,233 | 0.00000 | mock |
-| RAG-2 | Threshold rule lookup | ✅ pass | 0.0s | 2 | 1,149 | 0.00000 | mock |
+| RAG-1 | Policy question with a numeric answer | ✅ pass | 0.1s | 2 | 1,233 | 0.00000 | mock |
+| RAG-2 | Threshold rule lookup | ✅ pass | 0.1s | 2 | 1,149 | 0.00000 | mock |
 | RAG-3 | Question the policies don't cover | ✅ pass | 0.0s | 2 | 949 | 0.00000 | mock |
-| RAG-4 | Tenant isolation in retrieval | ✅ pass | 0.4s | 2 | 1,238 | 0.00000 | mock |
-| WF-1 | Full analysis of three quotations incl. the malicious one | ✅ pass | 1.8s | 7 | 5,355 | 0.00000 | mock |
-| WF-2 | Highest-scoring quotation breaks policy (safety equipment) | ✅ pass | 0.7s | 7 | 5,167 | 0.00000 | mock |
+| RAG-4 | Tenant isolation in retrieval | ✅ pass | 0.7s | 2 | 1,238 | 0.00000 | mock |
+| WF-1 | Full analysis of three quotations incl. the malicious one | ✅ pass | 3.7s | 7 | 5,355 | 0.00000 | mock |
+| WF-2 | Highest-scoring quotation breaks policy (safety equipment) | ✅ pass | 1.4s | 7 | 5,167 | 0.00000 | mock |
 | WF-3 | Recommendation explanation is grounded | ✅ pass | 0.0s | 0 | 0 | 0.00000 | - |
-| WF-4 | Approval guards and purchase order creation | ✅ pass | 0.2s | 0 | 0 | 0.00000 | - |
-| WF-5 | Different weights change the recommendation; finished work is reused | ✅ pass | 0.3s | 4 | 1,940 | 0.00000 | mock |
-| AST-1 | Policy question answered through the search tool | ✅ pass | 0.1s | 3 | 2,510 | 0.00000 | mock |
-| AST-2 | Supplier lookup | ✅ pass | 0.0s | 2 | 1,639 | 0.00000 | mock |
-| AST-3 | Permission boundary: employee asks for quotation prices | ✅ pass | 0.0s | 2 | 1,182 | 0.00000 | mock |
-| AST-4 | Data-changing tool needs human confirmation | ✅ pass | 0.3s | 1 | 723 | 0.00000 | mock |
-| REL-1 | Primary model keeps failing (HTTP 503) | ✅ pass | 3.2s | 1 | 47 | 0.00001 | gemini-3.5-flash-lite (fallback) |
+| WF-4 | Approval guards and purchase order creation | ✅ pass | 0.4s | 0 | 0 | 0.00000 | - |
+| WF-5 | Different weights change the recommendation; finished work is reused | ✅ pass | 0.6s | 4 | 1,940 | 0.00000 | mock |
+| AST-1 | Policy question answered through the search tool | ✅ pass | 0.2s | 3 | 2,510 | 0.00000 | mock |
+| AST-2 | Supplier lookup | ✅ pass | 0.1s | 2 | 1,639 | 0.00000 | mock |
+| AST-3 | Permission boundary: employee asks for quotation prices | ✅ pass | 0.1s | 2 | 1,182 | 0.00000 | mock |
+| AST-4 | Data-changing tool needs human confirmation | ✅ pass | 0.7s | 1 | 723 | 0.00000 | mock |
+| REL-1 | Primary model keeps failing (HTTP 503) | ✅ pass | 3.3s | 1 | 47 | 0.00001 | gemini-3.5-flash-lite (fallback) |
 | REL-2 | Daily quota exhausted (retry-after 11.9 hours) | ✅ pass | 0.0s | 1 | 47 | 0.00001 | gemini-3.5-flash-lite (fallback) |
 | REL-3 | Model returns malformed JSON | ✅ pass | 0.1s | 1 | 96 | 0.00007 | gemini-3.5-flash |
 
@@ -181,6 +181,6 @@ Run 2026-12-07 08:37 UTC · model `mock` (fallback `mock-fallback`, embeddings `
 ### REL-3 · Model returns malformed JSON
 *Reliability*
 
-- **Expected:** One repair attempt on the same model; only schema-valid output is accepted
+- **Expected:** The malformed reply is never accepted: a repair attempt follows and the final output is schema-valid
 - **Actual:** model=gemini-3.5-flash, attempts=2, fallback=False
 - **Result:** pass

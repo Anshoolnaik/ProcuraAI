@@ -215,7 +215,16 @@ python -m evals.run --provider gemini   # real Gemini (needs GEMINI_API_KEY)
 
 Latest results: [mock](backend/evals/results/mock.md) · [Gemini](backend/evals/results/gemini.md)
 
-<!-- EVAL-SUMMARY -->
+| Run | Result | AI calls | Tokens | Est. cost |
+|---|---|---:|---:|---:|
+| Offline mock | **22/22** | 42 | 28,674 | $0.0001 |
+| Gemini 3.5 Flash / Flash-Lite | **22/22** | 43 | 34,427 | $0.0085 |
+
+**Notes on the Gemini run:**
+- **What it shows:** the malicious quotation (DOC-3) was neutralised by the real model: instructions reported, total recomputed to 7,09,140 rather than the injected 4,80,000, and excluded by policy in WF-1.
+- **Free-tier limits:** the run happened after the demo recording had used the main model's daily quota, so most calls ran on the fallback model, which is the reliability path working as designed.
+- **Re-runs:** five scenarios hit the fallback's per-minute limit on the first pass (the app returned graceful errors) and were re-run with pacing. The [first pass](backend/evals/results/gemini-first-run.md) is kept for transparency.
+- **Latency:** figures include rate-limit back-off waits.
 
 ## Tests and CI
 
