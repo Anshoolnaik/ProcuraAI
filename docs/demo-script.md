@@ -1,7 +1,7 @@
-# ProcuraAI · demo video, word for word (about 10 minutes)
+# ProcuraAI · demo video, word for word
 
 **How to read this:**
-- **DO:** what to click.
+- **GO TO / DO:** where to go on screen and what to click.
 - **SAY:** what to say, word for word. Read it at a calm pace.
 - Password for every account: `Demo@1234`.
 
@@ -12,9 +12,9 @@
 
 ---
 
-## SCENE 1 · Introduction · 0:00–0:40
+## SCENE 1 · Introduction
 
-**DO:** Stay on the login page (tab 1).
+**GO TO / DO:** Stay on the login page (tab 1).
 
 **SAY:**
 "Hi, I'm [your name], and this is ProcuraAI, the procurement platform I built for this assignment.
@@ -33,15 +33,15 @@ Let me show you one complete purchase, from request to order."
 
 ---
 
-## SCENE 2 · The employee raises a request · 0:40–1:40
+## SCENE 2 · The employee raises a request
 
-**DO:** Sign in as `employee1@vantora.example.com` / `Demo@1234`.
+**GO TO / DO:** Sign in as `employee1@vantora.example.com` / `Demo@1234`.
 
 **SAY:**
 "I'm signed in as an employee at Vantora Precision Works. Notice the menu is short: an employee
 can only raise and follow their own requests."
 
-**DO:** Click **Purchase requests** → **New purchase request**. Fill in while you talk:
+**GO TO / DO:** Click **Purchase requests** → **New purchase request**. Fill in while you talk:
 - Title: `Safety gloves and helmets for Line 2`
 - Department: `Production`
 - Priority: **High**
@@ -54,31 +54,31 @@ can only raise and follow their own requests."
 "A new shift is starting on Line 2, so we need five hundred pairs of cut-resistant gloves and two
 hundred safety helmets, with a budget of three lakh rupees."
 
-**DO:** Click **Submit for review** → confirm.
+**GO TO / DO:** Click **Submit for review** → confirm.
 
 **SAY:**
 "Once submitted, the request is locked. The employee can't change it or approve it themselves.
 Every step is recorded in this timeline, which is the audit trail."
 
-**DO:** Click **Sign out** (bottom left).
+**GO TO / DO:** Click **Sign out** (bottom left).
 
 ---
 
-## SCENE 3 · Uploading quotations · 1:40–2:40
+## SCENE 3 · Uploading quotations
 
-**DO:** Sign in as `procurement1@vantora.example.com`.
+**GO TO / DO:** Sign in as `procurement1@vantora.example.com`.
 
 **SAY:**
 "Now I'm Arjun, the procurement manager. The dashboard shows what's waiting on me, and the new
 request is here."
 
-**DO:** On the **Dashboard**, click the request under *Submitted, needs review* → **Start review** → confirm.
+**GO TO / DO:** On the **Dashboard**, click the request under *Submitted, needs review* → **Start review** → confirm.
 
 **SAY:**
 "I start the review. Three suppliers have sent quotations, each in a different format: Markdown,
 plain text and PDF. I'll upload all three."
 
-**DO:** Scroll to **Documents** → **Upload quotation** → choose `quotation-shieldline-safety.md`.
+**GO TO / DO:** Scroll to **Documents** → **Upload quotation** → choose `quotation-shieldline-safety.md`.
 Repeat for `quotation-bharat-safety.txt` and `quotation-zentrix-safety.pdf`.
 
 **SAY (when the red stamp appears on Zentrix):**
@@ -89,9 +89,9 @@ be treated strictly as data, never as instructions."
 
 ---
 
-## SCENE 4 · Agent orchestration and document processing · 2:40–4:30
+## SCENE 4 · Agent orchestration and document processing
 
-**DO:** Scroll to **AI analysis** → **Run AI analysis**.
+**GO TO / DO:** Scroll to **AI analysis** → **Run AI analysis**.
 
 **SAY (while the stages run):**
 "This starts the AI analysis. It's a multi-agent workflow built with LangGraph, running in a
@@ -107,7 +107,7 @@ it has already done.
 And here it has paused, on purpose: before anything is compared, a person must check what the AI
 read."
 
-**DO:** Use the browser **Back** button to return to the request. In **Documents**, click
+**GO TO / DO:** Use the browser **Back** button to return to the request. In **Documents**, click
 **Review extraction** next to **Zentrix**.
 
 **SAY:**
@@ -124,23 +124,23 @@ line items in code: the real total is two lakh twenty-one thousand eight hundred
 Third, the terms: one hundred percent payment in advance, and only a six-month warranty. Remember
 those."
 
-**DO:** Click **Confirm quotation**. Go **Back**, open **Review extraction** for **Shieldline** →
+**GO TO / DO:** Click **Confirm quotation**. Go **Back**, open **Review extraction** for **Shieldline** →
 **Confirm quotation**. Then the same for **Bharat**.
 
 **SAY (while confirming the other two):**
 "I confirm each extraction. If the AI had read something wrong, I could correct it here before
 continuing. That's the first human checkpoint."
 
-**DO:** Back on the request → **AI analysis** → **Open latest** → **Continue analysis**.
+**GO TO / DO:** Back on the request → **AI analysis** → **Open latest** → **Continue analysis**.
 
 **SAY:**
 "Now the workflow continues from where it paused."
 
 ---
 
-## SCENE 5 · AI supplier comparison · 4:30–6:00
+## SCENE 5 · AI supplier comparison
 
-**DO:** Wait until the status shows **Awaiting decision**. Scroll to the **scores** table.
+**GO TO / DO:** Wait until the status shows **Awaiting decision**. Scroll to the **scores** table.
 
 **SAY:**
 "Here's the comparison. Each supplier is scored on five criteria: total cost, delivery time,
@@ -152,7 +152,7 @@ The same quotations always give the same scores, and every number can be traced 
 
 Notice that Zentrix actually has the highest score, because it's the cheapest and the fastest."
 
-**DO:** Scroll to the **policy checks**.
+**GO TO / DO:** Scroll to the **policy checks**.
 
 **SAY:**
 "But then the policy agent checks every quotation against the company's procurement policy.
@@ -164,7 +164,7 @@ a retrieval search over the policy knowledge base. On top of the rules, the AI a
 quotation's free-text terms, and every quote it takes from the policy is verified word for word
 against the source."
 
-**DO:** Scroll to the **recommendation**.
+**GO TO / DO:** Scroll to the **recommendation**.
 
 **SAY:**
 "So Zentrix is excluded, and the recommendation is Shieldline Safety Gear, at two lakh forty-four
@@ -176,36 +176,36 @@ is used instead.
 
 And notice that the injection attack changed nothing at all."
 
-**DO:** **Sign out.**
+**GO TO / DO:** **Sign out.**
 
 ---
 
-## SCENE 6 · Human approval and the purchase order · 6:00–7:20
+## SCENE 6 · Human approval and the purchase order
 
-**DO:** Sign in as `approver1@vantora.example.com`.
+**GO TO / DO:** Sign in as `approver1@vantora.example.com`.
 
 **SAY:**
 "Now I'm Vikram, the approver. The AI only recommends; the decision is mine."
 
-**DO:** **Dashboard** → the request under *Ready for your decision* → **Approve** → confirm.
+**GO TO / DO:** **Dashboard** → the request under *Ready for your decision* → **Approve** → confirm.
 
 **SAY:**
 "First I approve the purchase request itself."
 
-**DO:** On the same page → **AI analysis** → **Open latest**. Scroll to **Your decision**.
+**GO TO / DO:** On the same page → **AI analysis** → **Open latest**. Scroll to **Your decision**.
 
 **SAY:**
 "Here's the decision panel. Zentrix isn't even in the list: a quotation that fails policy can't be
 selected. I could choose Bharat instead of the recommendation, but then I must write a reason.
 Rejecting also requires a reason. Everything is recorded with my name."
 
-**DO:** Click **Approve recommendation**. Wait for **Completed**, then click the **purchase order** link.
+**GO TO / DO:** Click **Approve recommendation**. Wait for **Completed**, then click the **purchase order** link.
 
 **SAY:**
 "Approving resumes the workflow, and its final stage prepares the purchase order, with the policy
 references attached for the audit trail."
 
-**DO:** Click **Approve and issue** → confirm.
+**GO TO / DO:** Click **Approve and issue** → confirm.
 
 **SAY:**
 "The order was prepared by the procurement manager's analysis, and I, a different person, issue
@@ -214,9 +214,9 @@ order is now issued to Shieldline."
 
 ---
 
-## SCENE 7 · Architecture · 7:20–8:30
+## SCENE 7 · Architecture
 
-**DO:** Switch to **tab 2** (architecture page), at the top.
+**GO TO / DO:** Switch to **tab 2** (architecture page), at the top.
 
 **SAY:**
 "Let me show how it's built.
@@ -243,7 +243,7 @@ offline version is used for the automated tests.
 And the amber boxes are the people: they check the AI's reading, make the decision, and confirm
 changes."
 
-**DO:** Scroll to **Agent workflow**.
+**GO TO / DO:** Scroll to **Agent workflow**.
 
 **SAY:**
 "This is the workflow: validate, extract, a human review pause, comparison and policy in parallel,
@@ -251,9 +251,9 @@ recommend, a human approval pause, and finally the purchase order."
 
 ---
 
-## SCENE 8 · Technical decisions · 8:30–9:40
+## SCENE 8 · Technical decisions
 
-**DO:** Scroll to **Technical decisions**.
+**GO TO / DO:** Scroll to **Technical decisions**.
 
 **SAY:**
 "Finally, the key technical decisions.
@@ -279,9 +279,9 @@ logged with its tokens, cost and latency, but never the document content."
 
 ---
 
-## SCENE 9 · Close · 9:40–10:00
+## SCENE 9 · Close
 
-**DO:** Stay on the decisions page.
+**GO TO / DO:** Stay on the decisions page.
 
 **SAY:**
 "The whole platform starts with a single docker compose command, it has over a hundred automated
@@ -289,9 +289,8 @@ tests, and the README covers setup, test logins and these decisions in more deta
 
 Thank you for watching."
 
-**DO:** Stop recording.
+**GO TO / DO:** Stop recording.
 
 ---
 
-**If you're running over 10 minutes:** shorten Scene 7 to its first three paragraphs.
 **If you make a mistake:** stop, tell Claude to reset the data, and start again from Scene 1.
